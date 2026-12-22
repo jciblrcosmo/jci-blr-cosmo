@@ -8,6 +8,12 @@ interface ContactPhone {
   number: string
 }
 
+interface SocialLink {
+  platform?: string
+  handle?: string
+  url?: string
+}
+
 export default async function ContactPage() {
   const settings = await client.fetch(SITE_SETTINGS_QUERY).catch(() => null)
 
@@ -20,6 +26,7 @@ export default async function ContactPage() {
           { label: 'President', number: '+91 98765 43210' },
           { label: 'Secretary', number: '+91 98765 43211' },
         ]
+  const socialLinks: SocialLink[] = settings?.socialLinks || []
 
   return (
     <main className="bg-white text-cosmo-ink min-h-[70vh] py-16 px-6">
@@ -66,6 +73,33 @@ export default async function ContactPage() {
               </div>
             </div>
           </div>
+
+          {/* Follow Us / Social Links */}
+          {socialLinks.length > 0 && (
+            <div className="mt-8 pt-8 border-t border-slate-100">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-cosmo-navy mb-4">
+                Follow Us
+              </h2>
+              <div className="flex flex-wrap gap-3">
+                {socialLinks.map((social, i) =>
+                  social.url ? (
+                    <a
+                      key={i}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 border border-slate-200 rounded-full px-5 py-2.5 text-sm font-medium text-cosmo-navy hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
+                    >
+                      <span className="capitalize">{social.platform || 'Social'}</span>
+                      {social.handle && (
+                        <span className="text-xs opacity-75">{social.handle}</span>
+                      )}
+                    </a>
+                  ) : null
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </main>
