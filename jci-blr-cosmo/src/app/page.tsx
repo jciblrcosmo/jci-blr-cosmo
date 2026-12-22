@@ -43,15 +43,15 @@ export default async function HomePage() {
   return (
     <main className="bg-white text-cosmo-ink overflow-x-clip">
       {/* 1. Hero Section */}
-     <section className="relative w-full h-[65vh] min-h-[420px] max-h-[700px] bg-cosmo-navy overflow-hidden">
-        {settings?.heroImageUrl && (
+      <section className="relative w-full bg-cosmo-navy overflow-hidden">
+        {!!settings?.heroImage && (
           <img
-            src={settings.heroImageUrl}
+            src={urlFor(settings.heroImage).width(1600).fit('crop').url()}
             alt="JCI Bangalore Cosmo Team"
-            className="w-full h-full object-cover object-top"
+            className="w-full h-auto max-h-[85vh] object-contain mx-auto block"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
         <Link
           href="/team"
           className="absolute bottom-6 right-6 bg-cosmo-teal text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
@@ -132,11 +132,11 @@ export default async function HomePage() {
             </div>
 
             <div className="flex flex-col items-center text-center">
-              {settings?.presidentPhotoUrl && (
+              {!!settings?.presidentPhoto && (
                 <img
-                  src={settings.presidentPhotoUrl}
+                  src={urlFor(settings.presidentPhoto).width(500).height(500).fit('crop').url()}
                   alt={settings.presidentName || 'President'}
-                  className="w-56 h-56 rounded-full object-cover object-top shadow-md border-4 border-cosmo-teal/30"
+                  className="w-56 h-56 rounded-full object-cover shadow-md border-4 border-cosmo-teal/30"
                 />
               )}
               <h3 className="mt-4 text-cosmo-navy font-bold tracking-wide uppercase">
