@@ -1,45 +1,51 @@
-import Link from 'next/link'
+import { client } from '@/sanity/lib/client'
+import { SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
 
-export default function ContactPage() {
+export const revalidate = 60
+
+export default async function ContactPage() {
+  const settings = await client.fetch(SITE_SETTINGS_QUERY).catch(() => null)
+
+  const email = settings?.contactEmail || 'info@jciblrcosmo.co.in'
+  const phone = settings?.contactPhone || '+91 98765 43210'
+
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-jci-blue">
-          Get in Touch
-        </p>
-        <h1 className="text-3xl font-extrabold text-jci-dark mt-1">
-          Contact JCI Bangalore Cosmo
-        </h1>
-      </div>
-
-      <div className="mt-10 bg-white border border-slate-200 rounded-lg p-8 shadow-sm space-y-6">
-        <div>
-          <h2 className="text-lg font-bold text-jci-dark">Connect With Us</h2>
-          <p className="text-sm text-slate-600 mt-1">
-            Interested in joining JCI Bangalore Cosmo, partnering on a project, or attending our next event? Reach out to our leadership team.
+    <main className="bg-white text-cosmo-ink min-h-[70vh] py-16 px-6">
+      <div className="max-w-5xl mx-auto">
+        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-8 sm:p-10">
+          <h1 className="text-2xl sm:text-3xl font-bold text-cosmo-navy">
+            Connect With Us
+          </h1>
+          <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl">
+            Interested in joining JCI Bangalore Cosmo, partnering on a project,
+            or attending our next event? Reach out to our leadership team.
           </p>
-        </div>
 
-        <div className="grid sm:grid-cols-2 gap-6 pt-2 text-sm">
-          <div className="p-4 rounded-md bg-slate-50 border border-slate-200">
-            <p className="font-bold text-jci-navy">Location</p>
-            <p className="text-slate-600 mt-1">Bengaluru, Karnataka, India</p>
-          </div>
-          <div className="p-4 rounded-md bg-slate-50 border border-slate-200">
-            <p className="font-bold text-jci-navy">Website</p>
-            <p className="text-slate-600 mt-1">jciblrcosmo.co.in</p>
-          </div>
-        </div>
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Email Card */}
+            <a
+              href={`mailto:${email}`}
+              className="block border border-slate-200 rounded-lg p-5 hover:border-cosmo-teal hover:bg-slate-50/50 transition"
+            >
+              <p className="text-sm font-semibold text-cosmo-navy">Email</p>
+              <p className="mt-1 text-sm sm:text-base text-slate-700 break-all">
+                {email}
+              </p>
+            </a>
 
-        <div className="pt-2">
-          <Link
-            href="/events"
-            className="inline-block bg-jci-blue text-white text-sm font-semibold px-5 py-2.5 rounded-md hover:bg-jci-navy transition"
-          >
-            View Upcoming Events
-          </Link>
+            {/* Phone Card */}
+            <a
+              href={`tel:${phone.replace(/\s+/g, '')}`}
+              className="block border border-slate-200 rounded-lg p-5 hover:border-cosmo-teal hover:bg-slate-50/50 transition"
+            >
+              <p className="text-sm font-semibold text-cosmo-navy">Phone</p>
+              <p className="mt-1 text-sm sm:text-base text-slate-700">
+                {phone}
+              </p>
+            </a>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
