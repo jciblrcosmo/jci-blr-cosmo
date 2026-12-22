@@ -43,12 +43,12 @@ export default async function HomePage() {
   return (
     <main className="bg-white text-cosmo-ink overflow-x-clip">
       {/* 1. Hero Section */}
-      <section className="relative w-full h-[55vh] min-h-[380px] max-h-[600px] bg-cosmo-navy overflow-hidden">
+     <section className="relative w-full h-[65vh] min-h-[420px] max-h-[700px] bg-cosmo-navy overflow-hidden">
         {settings?.heroImageUrl && (
           <img
             src={settings.heroImageUrl}
             alt="JCI Bangalore Cosmo Team"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-top"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
