@@ -136,7 +136,7 @@ export default async function HomePage() {
                 <img
                   src={settings.presidentPhotoUrl}
                   alt={settings.presidentName || 'President'}
-                  className="w-56 h-56 rounded-full object-cover shadow-md border-4 border-cosmo-teal/30"
+                  className="w-56 h-56 rounded-full object-cover object-top shadow-md border-4 border-cosmo-teal/30"
                 />
               )}
               <h3 className="mt-4 text-cosmo-navy font-bold tracking-wide uppercase">
