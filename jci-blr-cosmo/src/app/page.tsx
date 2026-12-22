@@ -214,4 +214,193 @@ export default async function HomePage() {
                       <img
                         src={urlFor(ev.poster).width(700).url()}
                         alt={ev.title}
-                        className="w-full h-full object-
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col">
+                    <p className="text-xs text-slate-500 uppercase tracking-wider">
+                      {new Date(ev.date).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                      {ev.location ? ` · ${ev.location}` : ''}
+                    </p>
+                    <h3 className="mt-2 text-lg font-bold text-cosmo-navy">
+                      {ev.title}
+                    </h3>
+                    <div className="mt-auto pt-4">
+                      {ev.registrationUrl ? (
+                        <a
+                          href={ev.registrationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
+                        >
+                          Register Now →
+                        </a>
+                      ) : (
+                        <Link
+                          href={`/events/${ev._id}`}
+                          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
+                        >
+                          View Details →
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">
+            No upcoming events scheduled right now. Check back soon!
+          </p>
+        )}
+      </section>
+
+      {/* 7. Featured Publication */}
+      <section className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+        <div className="md:col-span-2 space-y-4">
+          <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
+            Featured Publication
+          </h2>
+          {latestMagazine?.title && (
+            <p className="text-lg font-bold text-cosmo-navy">
+              {latestMagazine.title}
+              {latestMagazine.issueNumber ? ` · Issue ${latestMagazine.issueNumber}` : ''}
+            </p>
+          )}
+          <p className="text-sm sm:text-base max-w-xl">
+            {latestMagazine?.editorsNote ||
+              settings?.publicationIntro ||
+              'Explore leadership perspectives, event highlights, and member stories from JCI Bangalore Cosmo.'}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {(latestMagazine?.pdfUrl || latestMagazine?.externalLink) && (
+              <a
+                href={latestMagazine.pdfUrl || latestMagazine.externalLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block bg-cosmo-navy text-white rounded-full px-5 py-2 text-xs font-semibold hover:opacity-90 transition"
+              >
+                Read Latest Issue
+              </a>
+            )}
+            <Link
+              href="/magazine"
+              className="inline-block border border-slate-300 rounded-full px-5 py-2 text-xs font-semibold hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
+            >
+              Magazine Archive
+            </Link>
+          </div>
+        </div>
+
+        <div className="aspect-[4/3] bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center">
+          {latestMagazine?.coverImage ? (
+            <img
+              src={urlFor(latestMagazine.coverImage).width(800).url()}
+              alt={latestMagazine.title || 'Latest Magazine Cover'}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="text-sm text-slate-500">Latest Magazine Cover</span>
+          )}
+        </div>
+      </section>
+
+      {/* 8. Photo Gallery Preview */}
+      <section className="max-w-7xl mx-auto px-6 py-12 pb-20">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
+              Photo Gallery
+            </h2>
+            <p className="text-xs text-slate-600 mt-1">
+              {settings?.gallerySubtitle || 'View highlights from latest events'}
+            </p>
+          </div>
+          <Link href="/gallery" className="text-cosmo-teal text-xs hover:underline">
+            View All →
+          </Link>
+        </div>
+
+        {latestAlbums?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {latestAlbums.map(
+              (album: {
+                _id: string
+                title: string
+                eventDate?: string
+                coverPhoto?: unknown
+                photoCount?: number
+              }) => (
+                <Link key={album._id} href="/gallery" className="group block">
+                  <div className="aspect-video rounded-xl overflow-hidden bg-slate-100">
+                    {!!album.coverPhoto && (
+                      <img
+                        src={urlFor(album.coverPhoto).width(600).url()}
+                        alt={album.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      />
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-cosmo-navy group-hover:text-cosmo-teal transition">
+                    {album.title}
+                  </p>
+                  {typeof album.photoCount === 'number' && (
+                    <p className="text-xs text-slate-500">
+                      {album.photoCount} {album.photoCount === 1 ? 'photo' : 'photos'}
+                    </p>
+                  )}
+                </Link>
+              )
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">No photo albums uploaded yet.</p>
+        )}
+      </section>
+
+      {/* 9. Follow Our Journey Strip */}
+      {settings?.socialLinks?.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 pb-16">
+          <div className="bg-cosmo-navy text-white rounded-2xl px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="text-center md:text-left">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-wide">
+                Follow Our Journey
+              </h2>
+              <p className="mt-1 text-sm text-white/80">
+                Stay updated with event recaps, leadership stories, and community projects.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3">
+              {settings.socialLinks.map(
+                (
+                  social: { platform?: string; handle?: string; url?: string },
+                  i: number
+                ) =>
+                  social.url ? (
+                    <a
+                      key={i}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 bg-white/10 hover:bg-cosmo-teal text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full transition"
+                    >
+                      <span className="capitalize">{social.platform || 'Link'}</span>
+                      {social.handle && (
+                        <span className="font-normal opacity-80">{social.handle}</span>
+                      )}
+                    </a>
+                  ) : null
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+  )
+}
