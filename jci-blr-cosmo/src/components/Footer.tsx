@@ -1,10 +1,17 @@
 import Link from 'next/link'
 
+type SocialLink = {
+  platform?: string
+  handle?: string
+  url?: string
+}
+
 type Settings = {
   chapterName?: string
   footerTagline?: string
   contactEmail?: string
   contactPhone?: string
+  socialLinks?: SocialLink[]
 } | null
 
 const navLinks = [
@@ -30,6 +37,27 @@ export default function Footer({ settings }: { settings: Settings }) {
           <p className="mt-4 text-sm leading-relaxed whitespace-pre-line">
             {settings?.footerTagline || 'Inspiring Leaders.\nEmpowering Communities.'}
           </p>
+
+          {settings?.socialLinks && settings.socialLinks.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {settings.socialLinks.map((social, i) =>
+                social.url ? (
+                  <a
+                    key={i}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-cosmo-navy bg-white/15 hover:bg-white px-3 py-1.5 rounded-full transition capitalize"
+                  >
+                    <span>{social.platform || 'Link'}</span>
+                    {social.handle && (
+                      <span className="opacity-85 normal-case">{social.handle}</span>
+                    )}
+                  </a>
+                ) : null
+              )}
+            </div>
+          )}
         </div>
 
         <div>
