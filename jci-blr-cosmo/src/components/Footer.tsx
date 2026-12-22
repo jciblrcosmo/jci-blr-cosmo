@@ -7,6 +7,15 @@ type Settings = {
   contactPhone?: string
 } | null
 
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/team', label: 'Our Team' },
+  { href: '/events', label: 'Events & Registrations' },
+  { href: '/magazine', label: 'Magazine' },
+  { href: '/gallery', label: 'Photo Gallery' },
+  { href: '/contact', label: 'Contact' },
+]
+
 export default function Footer({ settings }: { settings: Settings }) {
   const email = settings?.contactEmail || 'jciblrcosmo2027@gmail.com'
   const phone = settings?.contactPhone || ''
@@ -27,13 +36,14 @@ export default function Footer({ settings }: { settings: Settings }) {
           <h4 className="text-cosmo-navy text-sm font-bold tracking-wider uppercase">
             Navigation
           </h4>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li>
-              <Link href="/team" className="hover:underline">Our Team</Link>
-            </li>
-            <li>
-              <Link href="/events" className="hover:underline">Events &amp; Registrations</Link>
-            </li>
+          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="hover:underline">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -57,6 +67,21 @@ export default function Footer({ settings }: { settings: Settings }) {
               </p>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Bottom bar with subtle Admin Studio link */}
+      <div className="border-t border-white/20">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/90">
+          <p>
+            © {new Date().getFullYear()} JCI {settings?.chapterName || 'Bangalore Cosmo'}. All rights reserved.
+          </p>
+          <Link
+            href="/studio"
+            className="text-cosmo-navy font-semibold hover:underline"
+          >
+            Admin Studio
+          </Link>
         </div>
       </div>
     </footer>
