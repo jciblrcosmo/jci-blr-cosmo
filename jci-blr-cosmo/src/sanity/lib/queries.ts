@@ -123,7 +123,8 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   footerTagline,
   contactEmail,
   contactPhone,
-  contactPhones
+  contactPhones,
+  socialLinks
 }`
 
 export const eventByIdQuery = `
