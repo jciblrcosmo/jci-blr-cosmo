@@ -122,8 +122,10 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   gallerySubtitle,
   footerTagline,
   contactEmail,
-  contactPhone
+  contactPhone,
+  contactPhones
 }`
+
 export const eventByIdQuery = `
   *[_type == "event" && _id == $id][0] {
     _id,
