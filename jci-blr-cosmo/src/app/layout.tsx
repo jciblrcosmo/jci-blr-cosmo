@@ -23,7 +23,17 @@ export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'JCI Bangalore Cosmo',
-  description: 'Inspiring Leaders. Empowering Communities.',
+  description:
+    'Junior Chamber International Bangalore Cosmo — Inspiring Leaders, Empowering Communities.',
+  openGraph: {
+    title: 'JCI Bangalore Cosmo',
+    description:
+      'Explore upcoming events, leadership initiatives, magazines, and photo highlights from JCI Bangalore Cosmo.',
+    url: 'https://jciblrcosmo.co.in',
+    siteName: 'JCI Bangalore Cosmo',
+    locale: 'en_IN',
+    type: 'website',
+  },
 }
 
 export default async function RootLayout({
