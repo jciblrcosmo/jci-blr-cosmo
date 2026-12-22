@@ -201,7 +201,7 @@ export default async function HomePage() {
                   key={ev._id}
                   className="border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
                 >
-                  {ev.poster && (
+                  {!!ev.poster && (
                     <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
                       <img
                         src={urlFor(ev.poster).width(700).url()}
@@ -331,7 +331,7 @@ export default async function HomePage() {
               }) => (
                 <Link key={album._id} href="/gallery" className="group block">
                   <div className="aspect-video rounded-xl overflow-hidden bg-slate-100">
-                    {album.coverPhoto && (
+                    {!!album.coverPhoto && (
                       <img
                         src={urlFor(album.coverPhoto).width(600).url()}
                         alt={album.title}
