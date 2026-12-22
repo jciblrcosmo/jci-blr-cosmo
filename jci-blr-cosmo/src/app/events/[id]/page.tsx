@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
-import { eventByIdQuery } from '@/sanity/lib/queries'
+import { eventByIdQuery, SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
+import ShareEventButtons from '@/components/ShareEventButtons'
 
 export const revalidate = 60
 
@@ -12,7 +13,10 @@ export default async function EventDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const event = await client.fetch(eventByIdQuery, { id })
+  const [event, settings] = await Promise.all([
+    client.fetch(eventByIdQuery, { id }),
+    client.fetch(SITE_SETTINGS_QUERY).catch(() => null),
+  ])
 
   if (!event) {
     notFound()
@@ -24,6 +28,11 @@ export default async function EventDetailPage({
     month: 'long',
     year: 'numeric',
   })
+
+  const instagram = settings?.socialLinks?.find(
+    (s: { platform?: string; handle?: string; url?: string }) =>
+      s.platform?.toLowerCase() === 'instagram'
+  )
 
   return (
     <main className="bg-white text-cosmo-ink min-h-screen">
@@ -65,7 +74,7 @@ export default async function EventDetailPage({
             )}
 
             {event.registrationUrl && (
-              <div className="pt-4">
+              <div className="pt-2">
                 <a
                   href={event.registrationUrl}
                   target="_blank"
@@ -74,6 +83,36 @@ export default async function EventDetailPage({
                 >
                   Register for this Event →
                 </a>
+              </div>
+            )}
+
+            {/* Share Buttons */}
+            <div className="pt-4 border-t border-slate-100 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Invite Your Friends
+              </p>
+              <ShareEventButtons title={event.title} eventId={event._id} />
+            </div>
+
+            {/* Social Tag Callout */}
+            {instagram?.handle && (
+              <div className="bg-cosmo-teal/10 border border-cosmo-teal/20 rounded-lg p-4 text-xs sm:text-sm text-cosmo-ink">
+                Attending this event? Tag us{' '}
+                {instagram.url ? (
+                  <a
+                    href={instagram.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-cosmo-navy hover:text-cosmo-teal underline"
+                  >
+                    {instagram.handle}
+                  </a>
+                ) : (
+                  <span className="font-semibold text-cosmo-navy">
+                    {instagram.handle}
+                  </span>
+                )}{' '}
+                in your photos and stories!
               </div>
             )}
           </div>
