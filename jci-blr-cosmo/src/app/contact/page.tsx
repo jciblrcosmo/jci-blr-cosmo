@@ -3,11 +3,23 @@ import { SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
 
 export const revalidate = 60
 
+interface ContactPhone {
+  label?: string
+  number: string
+}
+
 export default async function ContactPage() {
   const settings = await client.fetch(SITE_SETTINGS_QUERY).catch(() => null)
 
   const email = settings?.contactEmail || 'info@jciblrcosmo.co.in'
-  const phone = settings?.contactPhone || '+91 98765 43210'
+  const phones: ContactPhone[] = settings?.contactPhones?.length
+    ? settings.contactPhones
+    : settings?.contactPhone
+      ? [{ label: 'General', number: settings.contactPhone }]
+      : [
+          { label: 'President', number: '+91 98765 43210' },
+          { label: 'Secretary', number: '+91 98765 43211' },
+        ]
 
   return (
     <main className="bg-white text-cosmo-ink min-h-[70vh] py-16 px-6">
@@ -21,7 +33,7 @@ export default async function ContactPage() {
             or attending our next event? Reach out to our leadership team.
           </p>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             {/* Email Card */}
             <a
               href={`mailto:${email}`}
@@ -33,16 +45,26 @@ export default async function ContactPage() {
               </p>
             </a>
 
-            {/* Phone Card */}
-            <a
-              href={`tel:${phone.replace(/\s+/g, '')}`}
-              className="block border border-slate-200 rounded-lg p-5 hover:border-cosmo-teal hover:bg-slate-50/50 transition"
-            >
+            {/* Phone Numbers Card */}
+            <div className="border border-slate-200 rounded-lg p-5">
               <p className="text-sm font-semibold text-cosmo-navy">Phone</p>
-              <p className="mt-1 text-sm sm:text-base text-slate-700">
-                {phone}
-              </p>
-            </a>
+              <div className="mt-2 space-y-2">
+                {phones.map((item, i) => (
+                  <a
+                    key={i}
+                    href={`tel:${item.number.replace(/\s+/g, '')}`}
+                    className="flex items-center justify-between text-sm sm:text-base text-slate-700 hover:text-cosmo-teal transition"
+                  >
+                    {item.label && (
+                      <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                        {item.label}
+                      </span>
+                    )}
+                    <span>{item.number}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
