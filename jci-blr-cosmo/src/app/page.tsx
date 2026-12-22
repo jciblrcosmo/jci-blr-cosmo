@@ -1,6 +1,12 @@
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
-import { SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
+import { urlFor } from '@/sanity/lib/image'
+import {
+  SITE_SETTINGS_QUERY,
+  featuredEventsQuery,
+  latestMagazineQuery,
+  latestGalleryQuery,
+} from '@/sanity/lib/queries'
 import { FadeUp, StaggerGrid, StaggerItem } from '@/components/Motion'
 
 export const revalidate = 60
@@ -21,7 +27,13 @@ const DEFAULT_STATS = [
 ]
 
 export default async function HomePage() {
-  const settings = await client.fetch(SITE_SETTINGS_QUERY)
+  const [settings, featuredEvents, latestMagazine, latestAlbums] =
+    await Promise.all([
+      client.fetch(SITE_SETTINGS_QUERY),
+      client.fetch(featuredEventsQuery),
+      client.fetch(latestMagazineQuery),
+      client.fetch(latestGalleryQuery),
+    ])
 
   const creed: string[] = settings?.creed?.length ? settings.creed : DEFAULT_CREED
   const stats = settings?.stats?.length ? settings.stats : DEFAULT_STATS
@@ -163,29 +175,135 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 6. Featured Publication */}
+      {/* 6. Upcoming Events */}
+      <section className="max-w-7xl mx-auto px-6 py-12">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
+            Upcoming Events
+          </h2>
+          <Link href="/events" className="text-cosmo-teal text-xs hover:underline">
+            View All →
+          </Link>
+        </div>
+
+        {featuredEvents?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {featuredEvents.map(
+              (ev: {
+                _id: string
+                title: string
+                date: string
+                location?: string
+                poster?: unknown
+                registrationUrl?: string
+              }) => (
+                <div
+                  key={ev._id}
+                  className="border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
+                >
+                  {ev.poster && (
+                    <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
+                      <img
+                        src={urlFor(ev.poster).width(700).url()}
+                        alt={ev.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col">
+                    <p className="text-xs text-slate-500 uppercase tracking-wider">
+                      {new Date(ev.date).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                      {ev.location ? ` · ${ev.location}` : ''}
+                    </p>
+                    <h3 className="mt-2 text-lg font-bold text-cosmo-navy">
+                      {ev.title}
+                    </h3>
+                    <div className="mt-auto pt-4">
+                      {ev.registrationUrl ? (
+                        <a
+                          href={ev.registrationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
+                        >
+                          Register Now →
+                        </a>
+                      ) : (
+                        <Link
+                          href="/events"
+                          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
+                        >
+                          View Details →
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">
+            No upcoming events scheduled right now. Check back soon!
+          </p>
+        )}
+      </section>
+
+      {/* 7. Featured Publication */}
       <section className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
         <div className="md:col-span-2 space-y-4">
           <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
             Featured Publication
           </h2>
+          {latestMagazine?.title && (
+            <p className="text-lg font-bold text-cosmo-navy">
+              {latestMagazine.title}
+              {latestMagazine.issueNumber ? ` · Issue ${latestMagazine.issueNumber}` : ''}
+            </p>
+          )}
           <p className="text-sm sm:text-base max-w-xl">
-            {settings?.publicationIntro ||
+            {latestMagazine?.editorsNote ||
+              settings?.publicationIntro ||
               'Explore leadership perspectives, event highlights, and member stories from JCI Bangalore Cosmo.'}
           </p>
-          <Link
-            href="/magazine"
-            className="inline-block border border-slate-300 rounded-full px-5 py-2 text-xs font-semibold hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
-          >
-            Magazine Archive
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            {(latestMagazine?.pdfUrl || latestMagazine?.externalLink) && (
+              <a
+                href={latestMagazine.pdfUrl || latestMagazine.externalLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block bg-cosmo-navy text-white rounded-full px-5 py-2 text-xs font-semibold hover:opacity-90 transition"
+              >
+                Read Latest Issue
+              </a>
+            )}
+            <Link
+              href="/magazine"
+              className="inline-block border border-slate-300 rounded-full px-5 py-2 text-xs font-semibold hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
+            >
+              Magazine Archive
+            </Link>
+          </div>
         </div>
-        <div className="aspect-[4/3] bg-slate-100 rounded-xl flex items-center justify-center text-sm text-slate-500 overflow-hidden">
-          Latest Magazine Cover
+
+        <div className="aspect-[4/3] bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center">
+          {latestMagazine?.coverImage ? (
+            <img
+              src={urlFor(latestMagazine.coverImage).width(800).url()}
+              alt={latestMagazine.title || 'Latest Magazine Cover'}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="text-sm text-slate-500">Latest Magazine Cover</span>
+          )}
         </div>
       </section>
 
-      {/* 7. Photo Gallery Preview */}
+      {/* 8. Photo Gallery Preview */}
       <section className="max-w-7xl mx-auto px-6 py-12 pb-20">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -200,6 +318,42 @@ export default async function HomePage() {
             View All →
           </Link>
         </div>
+
+        {latestAlbums?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {latestAlbums.map(
+              (album: {
+                _id: string
+                title: string
+                eventDate?: string
+                coverPhoto?: unknown
+                photoCount?: number
+              }) => (
+                <Link key={album._id} href="/gallery" className="group block">
+                  <div className="aspect-video rounded-xl overflow-hidden bg-slate-100">
+                    {album.coverPhoto && (
+                      <img
+                        src={urlFor(album.coverPhoto).width(600).url()}
+                        alt={album.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      />
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-cosmo-navy group-hover:text-cosmo-teal transition">
+                    {album.title}
+                  </p>
+                  {typeof album.photoCount === 'number' && (
+                    <p className="text-xs text-slate-500">
+                      {album.photoCount} {album.photoCount === 1 ? 'photo' : 'photos'}
+                    </p>
+                  )}
+                </Link>
+              )
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">No photo albums uploaded yet.</p>
+        )}
       </section>
     </main>
   )
