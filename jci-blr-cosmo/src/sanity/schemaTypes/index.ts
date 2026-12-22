@@ -9,11 +9,12 @@ import { memberDirectory } from './memberDirectory'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
-    // ...your existing schemas
+    siteSettings,
+    term,
+    teamMember,
+    event,
+    magazine,
+    galleryAlbum,
     memberDirectory,
   ],
-}
-
-export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [siteSettings, term, teamMember, event, magazine, galleryAlbum],
 }
