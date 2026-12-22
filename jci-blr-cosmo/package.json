@@ -11,6 +11,7 @@
   "dependencies": {
     "@sanity/image-url": "^2.2.0",
     "@sanity/vision": "^7.1.0",
+    "framer-motion": "^15.0.3",
     "next": "16.5.3",
     "next-sanity": "^13.5.2",
     "react": "19.3.1",
