@@ -19,33 +19,51 @@ export default async function EventsPage() {
   const renderCard = (event: any, isUpcoming: boolean) => (
     <div
       key={event._id}
-      className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm flex flex-col"
+      className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition flex flex-col group"
     >
-      {event.poster && (
-        <div className="relative aspect-[16/9] bg-slate-100">
-          <Image
-            src={urlFor(event.poster).width(640).url()}
-            alt={event.title}
-            fill
-            className="object-cover"
-          />
-        </div>
-      )}
-      <div className="p-5 flex flex-col flex-grow">
-        <p className="text-xs font-semibold uppercase tracking-wider text-jci-blue">
-          {new Date(event.date).toLocaleDateString('en-IN', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          })}
-          {event.location ? ` • ${event.location}` : ''}
-        </p>
-        <h3 className="mt-2 text-lg font-bold text-jci-dark">{event.title}</h3>
-        {event.description && (
-          <p className="mt-2 text-sm text-slate-600">{event.description}</p>
+      {/* Clickable area linking to full event details */}
+      <Link href={`/events/${event._id}`} className="flex flex-col flex-grow">
+        {event.poster && (
+          <div className="relative aspect-[16/9] bg-slate-100 overflow-hidden">
+            <Image
+              src={urlFor(event.poster).width(640).url()}
+              alt={event.title}
+              fill
+              className="object-cover object-top group-hover:scale-105 transition duration-300"
+            />
+          </div>
         )}
+        <div className="p-5 pb-3 flex flex-col flex-grow">
+          <p className="text-xs font-semibold uppercase tracking-wider text-jci-blue">
+            {new Date(event.date).toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
+            {event.location ? ` • ${event.location}` : ''}
+          </p>
+          <h3 className="mt-2 text-lg font-bold text-jci-dark group-hover:text-jci-blue transition">
+            {event.title}
+          </h3>
+          {event.description && (
+            <p className="mt-2 text-sm text-slate-600 line-clamp-3">
+              {event.description}
+            </p>
+          )}
+        </div>
+      </Link>
+
+      {/* Card footer with actions kept outside the outer <Link> */}
+      <div className="px-5 pb-5 mt-auto pt-2 space-y-2">
+        <Link
+          href={`/events/${event._id}`}
+          className="inline-block text-xs font-semibold text-jci-blue hover:underline"
+        >
+          View Details →
+        </Link>
+
         {isUpcoming && (
-          <div className="mt-auto pt-5">
+          <div className="pt-1">
             {event.registrationUrl ? (
               <a
                 href={event.registrationUrl}
