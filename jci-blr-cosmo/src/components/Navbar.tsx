@@ -1,14 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { useState } from 'react'
 
-type ActiveTerm = {
-  yearLabel?: string
-  teamName?: string
-  jciIndiaLogoUrl?: string | null
-  logoUrl?: string | null
+type Settings = {
+  orgSubtitle?: string
+  chapterName?: string
+  logoUrl?: string
+  themeBadge1Url?: string
+  themeBadge2Url?: string
 } | null
 
 const navLinks = [
@@ -20,103 +20,100 @@ const navLinks = [
   { href: '/contact', label: 'Contact' },
 ]
 
-export default function Navbar({ term }: { term: ActiveTerm }) {
+export default function Navbar({ settings }: { settings: Settings }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Dynamic Yearly Brand */}
-        <Link href="/" className="flex items-center gap-3">
-          {term?.jciIndiaLogoUrl ? (
-            <Image
-              src={term.jciIndiaLogoUrl}
-              alt="JCI India"
-              width={44}
-              height={44}
-              className="h-10 w-auto object-contain"
-            />
-          ) : (
-            <div className="h-9 w-9 rounded bg-jci-navy text-white font-bold flex items-center justify-center text-sm">
-              JCI
-            </div>
-          )}
-
-          {term?.logoUrl && (
-            <>
-              <span className="h-7 w-px bg-slate-200 hidden sm:block" />
-              <Image
-                src={term.logoUrl}
-                alt={term.teamName || 'Team Logo'}
-                width={40}
-                height={40}
-                className="h-9 w-auto object-contain hidden sm:block"
+    <header className="sticky top-0 z-50 w-full shadow-sm">
+      <div className="bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-3">
+            {settings?.logoUrl && (
+              <img
+                src={settings.logoUrl}
+                alt={settings.chapterName || 'JCI Bangalore Cosmo'}
+                className="h-12 w-auto object-contain"
               />
-            </>
-          )}
-
-          <div className="leading-tight">
-            <p className="font-bold text-sm sm:text-base text-jci-dark tracking-tight">
-              JCI Bangalore Cosmo
-            </p>
-            {term?.teamName && (
-              <p className="text-[11px] font-medium text-jci-blue uppercase tracking-wider">
-                {term.teamName} {term.yearLabel ? `• ${term.yearLabel}` : ''}
+            )}
+            <div className="leading-tight">
+              <p className="text-xs sm:text-sm tracking-wide text-cosmo-teal">
+                {settings?.orgSubtitle || 'Junior Chamber International'}
               </p>
+              <p className="text-lg sm:text-2xl font-bold text-cosmo-navy">
+                {settings?.chapterName || 'Bangalore Cosmo'}
+              </p>
+            </div>
+          </Link>
+
+          <div className="hidden md:flex items-center gap-3">
+            {settings?.themeBadge1Url && (
+              <img
+                src={settings.themeBadge1Url}
+                alt="JCI Theme Emblem"
+                className="h-12 w-auto object-contain"
+              />
+            )}
+            {settings?.themeBadge2Url && (
+              <img
+                src={settings.themeBadge2Url}
+                alt="Year Theme Logo"
+                className="h-12 w-auto object-contain"
+              />
             )}
           </div>
-        </Link>
 
-        {/* Desktop Links */}
-        <nav className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-slate-700 hover:text-jci-blue transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <Link
-            href="/events"
-            className="text-sm font-semibold bg-jci-blue text-white px-4 py-2 rounded-md hover:bg-jci-navy transition-colors"
+          <button
+            onClick={() => setOpen(!open)}
+            className="md:hidden p-2 text-cosmo-navy"
+            aria-label="Toggle Menu"
           >
-            Ongoing Events
-          </Link>
-        </nav>
-
-        {/* Mobile Menu Button */}
-        <button
-          onClick={() => setOpen(!open)}
-          className="md:hidden p-2 rounded-md text-slate-700 hover:bg-slate-100"
-          aria-label="Toggle menu"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            {open ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
-        </button>
+            {open ? '✕' : '☰'}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Dropdown */}
-      {open && (
-        <nav className="md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2">
-          {navLinks.map((link) => (
+      <nav className="bg-cosmo-teal text-cosmo-ink">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 hidden md:flex items-center justify-between">
+          <ul className="flex items-center gap-8 text-sm font-medium tracking-wide">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="hover:text-white transition-colors">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <Link
+            href="/events"
+            className="bg-cosmo-navy text-white text-xs font-semibold px-5 py-2 rounded-full hover:opacity-90 transition"
+          >
+            Upcoming Events
+          </Link>
+        </div>
+
+        {open && (
+          <div className="md:hidden px-4 py-3 space-y-2 border-t border-white/20">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="block py-1.5 text-sm font-medium hover:text-white"
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link
-              key={link.href}
-              href={link.href}
+              href="/events"
               onClick={() => setOpen(false)}
-              className="block py-2 text-sm font-medium text-slate-700 hover:text-jci-blue"
+              className="inline-block mt-2 bg-cosmo-navy text-white text-xs font-semibold px-5 py-2 rounded-full"
             >
-              {link.label}
+              Upcoming Events
             </Link>
-          ))}
-        </nav>
-      )}
+          </div>
+        )}
+      </nav>
     </header>
   )
 }
