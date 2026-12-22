@@ -42,19 +42,27 @@ export default async function HomePage() {
 
   return (
     <main className="bg-white text-cosmo-ink overflow-x-clip">
-      {/* 1. Hero Section */}
+      {/* 1. Hero Section with Blurred Background Fill */}
       <section className="relative w-full bg-cosmo-navy overflow-hidden">
         {!!settings?.heroImage && (
-          <img
-            src={urlFor(settings.heroImage).width(1600).fit('crop').url()}
-            alt="JCI Bangalore Cosmo Team"
-            className="w-full h-auto max-h-[85vh] object-contain mx-auto block"
-          />
+          <>
+            <img
+              src={urlFor(settings.heroImage).width(1200).fit('crop').url()}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60 pointer-events-none"
+            />
+            <img
+              src={urlFor(settings.heroImage).width(1600).fit('crop').url()}
+              alt="JCI Bangalore Cosmo Team"
+              className="relative z-10 w-full h-auto max-h-[85vh] object-contain mx-auto block"
+            />
+          </>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
         <Link
           href="/team"
-          className="absolute bottom-6 right-6 bg-cosmo-teal text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
+          className="absolute bottom-6 right-6 z-30 bg-cosmo-teal text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
         >
           {settings?.heroButtonText || 'Meet the Team'}
         </Link>
