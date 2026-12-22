@@ -96,6 +96,48 @@ export const siteSettings = defineType({
         },
       ],
     }),
+    defineField({
+      name: 'socialLinks',
+      title: 'Social Media Handles',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            {
+              name: 'platform',
+              title: 'Platform',
+              type: 'string',
+              options: {
+                list: [
+                  { title: 'Instagram', value: 'instagram' },
+                  { title: 'Facebook', value: 'facebook' },
+                  { title: 'LinkedIn', value: 'linkedin' },
+                  { title: 'YouTube', value: 'youtube' },
+                  { title: 'X (Twitter)', value: 'twitter' },
+                ],
+              },
+            },
+            {
+              name: 'handle',
+              title: 'Handle (e.g., @jcibangalorecosmo)',
+              type: 'string',
+            },
+            {
+              name: 'url',
+              title: 'Profile URL',
+              type: 'url',
+            },
+          ],
+          preview: {
+            select: {
+              title: 'platform',
+              subtitle: 'handle',
+            },
+          },
+        },
+      ],
+    }),
   ],
   preview: {
     prepare: () => ({ title: 'Site Settings & Homepage' }),
