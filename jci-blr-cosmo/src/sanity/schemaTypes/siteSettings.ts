@@ -5,18 +5,13 @@ export const siteSettings = defineType({
   title: 'Site Settings & Homepage',
   type: 'document',
   fields: [
-    // --- Branding & Header ---
     defineField({ name: 'orgSubtitle', title: 'Header Subtitle', type: 'string', initialValue: 'Junior Chamber International' }),
     defineField({ name: 'chapterName', title: 'Chapter Name', type: 'string', initialValue: 'Bangalore Cosmo' }),
     defineField({ name: 'logo', title: 'Main JCI Logo', type: 'image', options: { hotspot: true } }),
     defineField({ name: 'themeBadge1', title: 'Top-Right Badge 1', type: 'image', options: { hotspot: true } }),
     defineField({ name: 'themeBadge2', title: 'Top-Right Badge 2 (Year Theme)', type: 'image', options: { hotspot: true } }),
-
-    // --- Hero Section ---
     defineField({ name: 'heroImage', title: 'Hero Team Photo', type: 'image', options: { hotspot: true } }),
     defineField({ name: 'heroButtonText', title: 'Hero Button Text', type: 'string', initialValue: 'Meet the Team' }),
-
-    // --- Vision, Mission & Creed ---
     defineField({ name: 'vision', title: 'JCI Vision', type: 'text', rows: 2 }),
     defineField({ name: 'mission', title: 'JCI Mission', type: 'text', rows: 2 }),
     defineField({
@@ -25,8 +20,6 @@ export const siteSettings = defineType({
       type: 'array',
       of: [{ type: 'string' }],
     }),
-
-    // --- Impact Stats Strip ---
     defineField({
       name: 'stats',
       title: 'Impact Stats (3 items)',
@@ -41,8 +34,6 @@ export const siteSettings = defineType({
         },
       ],
     }),
-
-    // --- President's Message ---
     defineField({ name: 'presidentName', title: 'President Name', type: 'string' }),
     defineField({ name: 'presidentTitle', title: 'President Title (e.g., President 2027)', type: 'string' }),
     defineField({ name: 'presidentPhoto', title: 'President Photo', type: 'image', options: { hotspot: true } }),
@@ -52,8 +43,6 @@ export const siteSettings = defineType({
       type: 'array',
       of: [{ type: 'text', rows: 3 }],
     }),
-
-    // --- Opportunities Grid ---
     defineField({
       name: 'opportunitiesHeading',
       title: 'Opportunities Section Heading',
@@ -74,22 +63,8 @@ export const siteSettings = defineType({
         },
       ],
     }),
-
-    // --- Homepage Section Intros ---
-    defineField({
-      name: 'publicationIntro',
-      title: 'Featured Publication Description',
-      type: 'text',
-      rows: 2,
-    }),
-    defineField({
-      name: 'gallerySubtitle',
-      title: 'Photo Gallery Subtitle',
-      type: 'string',
-      initialValue: 'View highlights from latest events',
-    }),
-
-    // --- Footer & Contact ---
+    defineField({ name: 'publicationIntro', title: 'Featured Publication Description', type: 'text', rows: 2 }),
+    defineField({ name: 'gallerySubtitle', title: 'Photo Gallery Subtitle', type: 'string', initialValue: 'View highlights from latest events' }),
     defineField({ name: 'footerTagline', title: 'Footer Tagline', type: 'text', rows: 2 }),
     defineField({ name: 'contactEmail', title: 'Contact Email', type: 'string' }),
     defineField({ name: 'contactPhone', title: 'Contact Phone', type: 'string' }),
