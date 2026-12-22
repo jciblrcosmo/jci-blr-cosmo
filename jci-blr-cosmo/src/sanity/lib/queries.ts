@@ -98,3 +98,27 @@ export const allGalleryAlbumsQuery = `
     photos
   }
 `
+export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
+  orgSubtitle,
+  chapterName,
+  "logoUrl": logo.asset->url,
+  "themeBadge1Url": themeBadge1.asset->url,
+  "themeBadge2Url": themeBadge2.asset->url,
+  "heroImageUrl": heroImage.asset->url,
+  heroButtonText,
+  vision,
+  mission,
+  creed,
+  stats,
+  presidentName,
+  presidentTitle,
+  "presidentPhotoUrl": presidentPhoto.asset->url,
+  presidentMessage,
+  opportunitiesHeading,
+  opportunities,
+  publicationIntro,
+  gallerySubtitle,
+  footerTagline,
+  contactEmail,
+  contactPhone
+}`
