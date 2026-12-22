@@ -1,0 +1,100 @@
+export const activeTermQuery = `
+  *[_type == "term" && isCurrent == true][0] {
+    _id,
+    yearLabel,
+    teamName,
+    tagline,
+    jciIndiaLogo,
+    teamLogo
+  }
+`
+
+export const featuredEventsQuery = `
+  *[_type == "event" && date >= now()] | order(date asc)[0...3] {
+    _id,
+    title,
+    date,
+    location,
+    poster,
+    description,
+    registrationUrl
+  }
+`
+
+export const latestMagazineQuery = `
+  *[_type == "magazine"] | order(releaseDate desc)[0] {
+    _id,
+    title,
+    issueNumber,
+    releaseDate,
+    coverImage,
+    "pdfUrl": pdfFile.asset->url,
+    externalLink,
+    editorsNote
+  }
+`
+
+export const latestGalleryQuery = `
+  *[_type == "galleryAlbum"] | order(eventDate desc)[0...4] {
+    _id,
+    title,
+    eventDate,
+    coverPhoto,
+    "photoCount": count(photos)
+  }
+`
+export const allTermsQuery = `
+  *[_type == "term"] | order(isCurrent desc, yearLabel desc) {
+    _id,
+    yearLabel,
+    teamName,
+    tagline,
+    teamLogo,
+    isCurrent
+  }
+`
+
+export const teamMembersByTermQuery = `
+  *[_type == "teamMember" && term._ref == $termId] | order(order asc, name asc) {
+    _id,
+    name,
+    role,
+    photo,
+    linkedin
+  }
+`
+
+export const allEventsQuery = `
+  *[_type == "event"] | order(date desc) {
+    _id,
+    title,
+    date,
+    location,
+    poster,
+    description,
+    registrationUrl
+  }
+`
+
+export const allMagazinesQuery = `
+  *[_type == "magazine"] | order(releaseDate desc) {
+    _id,
+    title,
+    issueNumber,
+    releaseDate,
+    coverImage,
+    "pdfUrl": pdfFile.asset->url,
+    externalLink,
+    editorsNote
+  }
+`
+
+export const allGalleryAlbumsQuery = `
+  *[_type == "galleryAlbum"] | order(eventDate desc) {
+    _id,
+    title,
+    eventDate,
+    coverPhoto,
+    photos
+  }
+`

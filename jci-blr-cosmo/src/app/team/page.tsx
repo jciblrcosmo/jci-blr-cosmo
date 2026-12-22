@@ -1,0 +1,128 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { client } from '@/sanity/lib/client'
+import { urlFor } from '@/sanity/lib/image'
+import { allTermsQuery, teamMembersByTermQuery } from '@/sanity/lib/queries'
+
+export const revalidate = 60
+
+export default async function TeamPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ term?: string }>
+}) {
+  const { term: selectedYear } = await searchParams
+  const terms = await client.fetch(allTermsQuery).catch(() => [])
+
+  const activeTerm =
+    terms.find((t: any) => t.yearLabel === selectedYear) ||
+    terms.find((t: any) => t.isCurrent) ||
+    terms[0]
+
+  const members = activeTerm
+    ? await client
+        .fetch(teamMembersByTermQuery, { termId: activeTerm._id })
+        .catch(() => [])
+    : []
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      {/* Header + Term Switcher */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 pb-6">
+        <div className="flex items-center gap-4">
+          {activeTerm?.teamLogo && (
+            <Image
+              src={urlFor(activeTerm.teamLogo).width(160).url()}
+              alt={activeTerm.teamName}
+              width={64}
+              height={64}
+              className="h-16 w-auto object-contain rounded bg-white p-1 border border-slate-200"
+            />
+          )}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-jci-blue">
+              {activeTerm?.yearLabel ? `Term ${activeTerm.yearLabel}` : 'Our Leadership'}
+            </p>
+            <h1 className="text-3xl font-extrabold text-jci-dark">
+              {activeTerm?.teamName || 'Executive Board'}
+            </h1>
+            {activeTerm?.tagline && (
+              <p className="text-sm text-slate-600 mt-1">{activeTerm.tagline}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Year Switcher Pills */}
+        {terms.length > 1 && (
+          <div className="flex flex-wrap gap-2">
+            {terms.map((t: any) => {
+              const isSelected = activeTerm?._id === t._id
+              return (
+                <Link
+                  key={t._id}
+                  href={`/team?term=${encodeURIComponent(t.yearLabel)}`}
+                  className={`px-3.5 py-1.5 rounded-md text-sm font-semibold transition border ${
+                    isSelected
+                      ? 'bg-jci-navy text-white border-jci-navy'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-jci-blue hover:text-jci-blue'
+                  }`}
+                >
+                  {t.yearLabel}
+                </Link>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Member Grid */}
+      {members.length > 0 ? (
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {members.map((member: any) => (
+            <div
+              key={member._id}
+              className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm text-center"
+            >
+              <div className="relative aspect-square bg-slate-100">
+                {member.photo ? (
+                  <Image
+                    src={urlFor(member.photo).width(500).url()}
+                    alt={member.name}
+                    fill
+                    className="object-cover object-top"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-slate-400 text-3xl font-bold bg-slate-100">
+                    {member.name?.charAt(0)}
+                  </div>
+                )}
+              </div>
+              <div className="p-4">
+                <h2 className="font-bold text-jci-dark text-base">{member.name}</h2>
+                <p className="text-xs font-semibold uppercase tracking-wider text-jci-blue mt-1">
+                  {member.role}
+                </p>
+                {member.linkedin && (
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block mt-3 text-xs font-medium text-jci-navy hover:underline"
+                  >
+                    LinkedIn Profile &rarr;
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-10 bg-white border border-dashed border-slate-300 rounded-lg p-10 text-center text-slate-500 text-sm">
+          No team members added for this term yet. Add them in{' '}
+          <Link href="/studio" className="text-jci-blue font-semibold underline">/studio</Link>{' '}
+          under <strong>2. Team Members</strong>.
+        </div>
+      )}
+    </div>
+  )
+}
