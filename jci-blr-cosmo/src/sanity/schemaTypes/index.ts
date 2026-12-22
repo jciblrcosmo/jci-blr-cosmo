@@ -4,7 +4,8 @@ import { teamMember } from './teamMember'
 import { event } from './event'
 import { magazine } from './magazine'
 import { galleryAlbum } from './galleryAlbum'
+import { siteSettings } from './siteSettings'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [term, teamMember, event, magazine, galleryAlbum],
+  types: [siteSettings, term, teamMember, event, magazine, galleryAlbum],
 }
