@@ -68,6 +68,34 @@ export const siteSettings = defineType({
     defineField({ name: 'footerTagline', title: 'Footer Tagline', type: 'text', rows: 2 }),
     defineField({ name: 'contactEmail', title: 'Contact Email', type: 'string' }),
     defineField({ name: 'contactPhone', title: 'Contact Phone', type: 'string' }),
+    defineField({
+      name: 'contactPhones',
+      title: 'Contact Phone Numbers',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            {
+              name: 'label',
+              title: 'Label (e.g., President, Secretary)',
+              type: 'string',
+            },
+            {
+              name: 'number',
+              title: 'Phone Number',
+              type: 'string',
+            },
+          ],
+          preview: {
+            select: {
+              title: 'label',
+              subtitle: 'number',
+            },
+          },
+        },
+      ],
+    }),
   ],
   preview: {
     prepare: () => ({ title: 'Site Settings & Homepage' }),
