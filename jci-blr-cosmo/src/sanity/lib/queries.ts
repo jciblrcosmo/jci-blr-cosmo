@@ -138,3 +138,10 @@ export const eventByIdQuery = `
     registrationUrl
   }
 `
+
+export const memberDirectoryQuery = `*[_type == "memberDirectory"][0]{
+  title,
+  subtitle,
+  lastUpdated,
+  "fileUrl": directoryFile.asset->url
+}`

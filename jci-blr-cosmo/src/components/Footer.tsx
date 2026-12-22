@@ -20,6 +20,7 @@ const navLinks = [
   { href: '/events', label: 'Events & Registrations' },
   { href: '/magazine', label: 'Magazine' },
   { href: '/gallery', label: 'Photo Gallery' },
+  { href: '/directory', label: 'Directory' },
   { href: '/contact', label: 'Contact' },
 ]
 
