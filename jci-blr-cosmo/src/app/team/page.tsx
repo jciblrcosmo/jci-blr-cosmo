@@ -25,6 +25,33 @@ export default async function TeamPage({
         .catch(() => [])
     : []
 
+  const teamBlocks = [
+    {
+      key: 'pst',
+      title: 'PST',
+      subtitle: 'President, Secretary & Treasurer',
+      members: members.filter((m: any) => m.category === 'pst'),
+      headerClass: 'bg-jci-navy text-white',
+      borderClass: 'border-jci-navy/20',
+    },
+    {
+      key: 'executives',
+      title: 'Executives',
+      subtitle: 'Executive Committee',
+      members: members.filter((m: any) => m.category === 'executives'),
+      headerClass: 'bg-jci-blue text-white',
+      borderClass: 'border-jci-blue/20',
+    },
+    {
+      key: 'directors',
+      title: 'Directors',
+      subtitle: 'Board of Directors',
+      members: members.filter((m: any) => !m.category || m.category === 'directors'),
+      headerClass: 'bg-jci-dark text-white',
+      borderClass: 'border-slate-200',
+    },
+  ]
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       {/* Header + Term Switcher */}
@@ -75,51 +102,89 @@ export default async function TeamPage({
         )}
       </div>
 
-      {/* Member Grid */}
+      {/* Categorized Team Blocks */}
       {members.length > 0 ? (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {members.map((member: any) => (
-            <div
-              key={member._id}
-              className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm text-center"
+        <div className="mt-10 space-y-10">
+          {teamBlocks.map((block) => (
+            <section
+              key={block.key}
+              className={`rounded-2xl border ${block.borderClass} bg-white shadow-sm overflow-hidden`}
             >
-              <div className="relative aspect-square bg-slate-100">
-                {member.photo ? (
-                  <Image
-                    src={urlFor(member.photo).width(500).url()}
-                    alt={member.name}
-                    fill
-                    className="object-cover object-top"
-                  />
+              {/* Block Header */}
+              <div
+                className={`${block.headerClass} px-6 py-4 flex items-center justify-between`}
+              >
+                <div>
+                  <h2 className="text-xl font-bold tracking-wide uppercase">
+                    {block.title}
+                  </h2>
+                  <p className="text-xs opacity-90">{block.subtitle}</p>
+                </div>
+                <span className="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full">
+                  {block.members.length}{' '}
+                  {block.members.length === 1 ? 'Member' : 'Members'}
+                </span>
+              </div>
+
+              {/* Block Content */}
+              <div className="p-6">
+                {block.members.length === 0 ? (
+                  <p className="text-sm text-slate-500">
+                    No members added in this section yet.
+                  </p>
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-400 text-3xl font-bold bg-slate-100">
-                    {member.name?.charAt(0)}
+                  <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    {block.members.map((member: any) => (
+                      <div
+                        key={member._id}
+                        className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm text-center"
+                      >
+                        <div className="relative aspect-square bg-slate-100">
+                          {member.photo ? (
+                            <Image
+                              src={urlFor(member.photo).width(500).url()}
+                              alt={member.name}
+                              fill
+                              className="object-cover object-top"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-slate-400 text-3xl font-bold bg-slate-100">
+                              {member.name?.charAt(0)}
+                            </div>
+                          )}
+                        </div>
+                        <div className="p-4">
+                          <h3 className="font-bold text-jci-dark text-base">
+                            {member.name}
+                          </h3>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-jci-blue mt-1">
+                            {member.role}
+                          </p>
+                          {member.linkedin && (
+                            <a
+                              href={member.linkedin}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-block mt-3 text-xs font-medium text-jci-navy hover:underline"
+                            >
+                              LinkedIn Profile &rarr;
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
-              <div className="p-4">
-                <h2 className="font-bold text-jci-dark text-base">{member.name}</h2>
-                <p className="text-xs font-semibold uppercase tracking-wider text-jci-blue mt-1">
-                  {member.role}
-                </p>
-                {member.linkedin && (
-                  <a
-                    href={member.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block mt-3 text-xs font-medium text-jci-navy hover:underline"
-                  >
-                    LinkedIn Profile &rarr;
-                  </a>
-                )}
-              </div>
-            </div>
+            </section>
           ))}
         </div>
       ) : (
         <div className="mt-10 bg-white border border-dashed border-slate-300 rounded-lg p-10 text-center text-slate-500 text-sm">
           No team members added for this term yet. Add them in{' '}
-          <Link href="/studio" className="text-jci-blue font-semibold underline">/studio</Link>{' '}
+          <Link href="/studio" className="text-jci-blue font-semibold underline">
+            /studio
+          </Link>{' '}
           under <strong>2. Team Members</strong>.
         </div>
       )}
