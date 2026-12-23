@@ -125,7 +125,13 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   contactEmail,
   contactPhone,
   contactPhones,
-  socialLinks
+  socialLinks,
+  highlights[]{
+    image,
+    category,
+    title,
+    subtitle
+  }
 }`
 
 export const eventByIdQuery = `
