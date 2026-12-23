@@ -31,23 +31,23 @@ export default async function TeamPage({
       title: 'PST',
       subtitle: 'President, Secretary & Treasurer',
       members: members.filter((m: any) => m.category === 'pst'),
-      headerClass: 'bg-jci-navy text-white',
-      borderClass: 'border-jci-navy/20',
+      headerClass: 'bg-cosmo-navy text-white',
+      borderClass: 'border-cosmo-navy/20',
     },
     {
       key: 'executives',
       title: 'Executives',
       subtitle: 'Executive Committee',
       members: members.filter((m: any) => m.category === 'executives'),
-      headerClass: 'bg-jci-blue text-white',
-      borderClass: 'border-jci-blue/20',
+      headerClass: 'bg-cosmo-teal text-white',
+      borderClass: 'border-cosmo-teal/30',
     },
     {
       key: 'directors',
       title: 'Directors',
       subtitle: 'Board of Directors',
       members: members.filter((m: any) => !m.category || m.category === 'directors'),
-      headerClass: 'bg-jci-dark text-white',
+      headerClass: 'bg-cosmo-ink text-white',
       borderClass: 'border-slate-200',
     },
   ]
@@ -67,10 +67,10 @@ export default async function TeamPage({
             />
           )}
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-jci-blue">
+            <p className="text-xs font-bold uppercase tracking-widest text-cosmo-teal">
               {activeTerm?.yearLabel ? `Term ${activeTerm.yearLabel}` : 'Our Leadership'}
             </p>
-            <h1 className="text-3xl font-extrabold text-jci-dark">
+            <h1 className="text-3xl font-extrabold text-cosmo-navy">
               {activeTerm?.teamName || 'Executive Board'}
             </h1>
             {activeTerm?.tagline && (
@@ -90,8 +90,8 @@ export default async function TeamPage({
                   href={`/team?term=${encodeURIComponent(t.yearLabel)}`}
                   className={`px-3.5 py-1.5 rounded-md text-sm font-semibold transition border ${
                     isSelected
-                      ? 'bg-jci-navy text-white border-jci-navy'
-                      : 'bg-white text-slate-700 border-slate-300 hover:border-jci-blue hover:text-jci-blue'
+                      ? 'bg-cosmo-navy text-white border-cosmo-navy'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-cosmo-teal hover:text-cosmo-teal'
                   }`}
                 >
                   {t.yearLabel}
@@ -154,10 +154,10 @@ export default async function TeamPage({
                           )}
                         </div>
                         <div className="p-4">
-                          <h3 className="font-bold text-jci-dark text-base">
+                          <h3 className="font-bold text-cosmo-navy text-base">
                             {member.name}
                           </h3>
-                          <p className="text-xs font-semibold uppercase tracking-wider text-jci-blue mt-1">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-cosmo-teal mt-1">
                             {member.role}
                           </p>
                           {member.linkedin && (
@@ -165,7 +165,7 @@ export default async function TeamPage({
                               href={member.linkedin}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-block mt-3 text-xs font-medium text-jci-navy hover:underline"
+                              className="inline-block mt-3 text-xs font-medium text-cosmo-navy hover:underline"
                             >
                               LinkedIn Profile &rarr;
                             </a>
@@ -182,7 +182,7 @@ export default async function TeamPage({
       ) : (
         <div className="mt-10 bg-white border border-dashed border-slate-300 rounded-lg p-10 text-center text-slate-500 text-sm">
           No team members added for this term yet. Add them in{' '}
-          <Link href="/studio" className="text-jci-blue font-semibold underline">
+          <Link href="/studio" className="text-cosmo-teal font-semibold underline">
             /studio
           </Link>{' '}
           under <strong>2. Team Members</strong>.
