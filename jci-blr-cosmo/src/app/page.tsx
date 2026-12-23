@@ -127,3 +127,305 @@ export default async function HomePage() {
         <div className="bg-cosmo-teal py-10">
           <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
             {stats.map((stat: { value: string; label: string }, i: number) => (
+              <div key={i}>
+                <p className="text-4xl sm:text-5xl font-bold text-cosmo-navy">{stat.value}</p>
+                <p className="mt-2 text-xs tracking-widest uppercase">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. President's Message */}
+      <section className="max-w-7xl mx-auto px-6 py-16">
+        <FadeUp>
+          <h2 className="text-cosmo-teal text-xl sm:text-2xl font-bold tracking-wide uppercase mb-6">
+            President&apos;s Message
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-center">
+            <div className="md:col-span-2 space-y-4 text-sm sm:text-base leading-relaxed">
+              {presidentParagraphs.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+
+            <div className="flex flex-col items-center text-center">
+              {!!settings?.presidentPhoto && (
+                <img
+                  src={urlFor(settings.presidentPhoto).width(500).height(500).fit('crop').url()}
+                  alt={settings.presidentName || 'President'}
+                  className="w-56 h-56 rounded-full object-cover shadow-md border-4 border-cosmo-teal/30"
+                />
+              )}
+              <h3 className="mt-4 text-cosmo-navy font-bold tracking-wide uppercase">
+                {settings?.presidentName || 'President Name'}
+              </h3>
+              <p className="text-cosmo-teal text-xs tracking-widest uppercase">
+                {settings?.presidentTitle || 'President 2027'}
+              </p>
+            </div>
+          </div>
+        </FadeUp>
+      </section>
+
+      {/* 5. Opportunities Grid */}
+      {opportunities.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 py-12">
+          <h2 className="text-center text-cosmo-teal text-xl sm:text-2xl font-bold tracking-wide uppercase mb-10">
+            {settings?.opportunitiesHeading ||
+              'Opportunities Awaiting You at JCI Bangalore Cosmo'}
+          </h2>
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {opportunities.map((item: { title: string; description: string }, i: number) => (
+              <StaggerItem
+                key={i}
+                className="bg-cosmo-teal rounded-xl p-6 text-center shadow-sm hover:-translate-y-1 hover:shadow-md transition"
+              >
+                <h3 className="text-white text-sm font-bold tracking-wider uppercase mb-3">
+                  {item.title}
+                </h3>
+                <p className="text-xs sm:text-sm leading-relaxed text-cosmo-ink">
+                  {item.description}
+                </p>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </section>
+      )}
+
+      {/* 6. Upcoming Events */}
+      <section className="max-w-7xl mx-auto px-6 py-12">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
+            Upcoming Events
+          </h2>
+          <Link href="/events" className="text-cosmo-teal text-xs hover:underline">
+            View All →
+          </Link>
+        </div>
+
+        {featuredEvents?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {featuredEvents.map(
+              (ev: {
+                _id: string
+                title: string
+                date: string
+                location?: string
+                poster?: unknown
+                registrationUrl?: string
+              }) => (
+                <div
+                  key={ev._id}
+                  className="border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
+                >
+                  {!!ev.poster && (
+                    <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
+                      <img
+                        src={urlFor(ev.poster).width(700).url()}
+                        alt={ev.title}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col">
+                    <p className="text-xs text-slate-500 uppercase tracking-wider">
+                      {new Date(ev.date).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                      {ev.location ? ` · ${ev.location}` : ''}
+                    </p>
+                    <h3 className="mt-2 text-lg font-bold text-cosmo-navy">
+                      {ev.title}
+                    </h3>
+                    <div className="mt-auto pt-4">
+                      {ev.registrationUrl ? (
+                        <a
+                          href={ev.registrationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
+                        >
+                          Register Now →
+                        </a>
+                      ) : (
+                        <Link
+                          href={`/events/${ev._id}`}
+                          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
+                        >
+                          View Details →
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">
+            No upcoming events scheduled right now. Check back soon!
+          </p>
+        )}
+      </section>
+
+      {/* 7. Featured Publication */}
+      <section className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+        <div className="md:col-span-2 space-y-4">
+          <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
+            Featured Publication
+          </h2>
+          {latestMagazine?.title && (
+            <p className="text-lg font-bold text-cosmo-navy">
+              {latestMagazine.title}
+              {latestMagazine.issueNumber ? ` · Issue ${latestMagazine.issueNumber}` : ''}
+            </p>
+          )}
+          <p className="text-sm sm:text-base max-w-xl">
+            {latestMagazine?.editorsNote ||
+              settings?.publicationIntro ||
+              'Explore leadership perspectives, event highlights, and member stories from JCI Bangalore Cosmo.'}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {(latestMagazine?.pdfUrl || latestMagazine?.externalLink) && (
+              <a
+                href={latestMagazine.pdfUrl || latestMagazine.externalLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block bg-cosmo-navy text-white rounded-full px-5 py-2 text-xs font-semibold hover:opacity-90 transition"
+              >
+                Read Latest Issue
+              </a>
+            )}
+            <Link
+              href="/magazine"
+              className="inline-block border border-slate-300 rounded-full px-5 py-2 text-xs font-semibold hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
+            >
+              Magazine Archive
+            </Link>
+          </div>
+        </div>
+
+        <div className="aspect-[4/3] bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center">
+          {latestMagazine?.coverImage ? (
+            <img
+              src={urlFor(latestMagazine.coverImage).width(800).url()}
+              alt={latestMagazine.title || 'Latest Magazine Cover'}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="text-sm text-slate-500">Latest Magazine Cover</span>
+          )}
+        </div>
+      </section>
+
+      {/* Press & Flagship Events Carousel */}
+      {highlightSlides.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 py-12">
+          <div className="mb-6">
+            <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
+              In The Spotlight
+            </h2>
+            <p className="text-xs text-slate-600 mt-1">
+              Press clippings and moments from our flagship events
+            </p>
+          </div>
+          <HighlightsCarousel slides={highlightSlides} />
+        </section>
+      )}
+
+      {/* 8. Photo Gallery Preview */}
+      <section className="max-w-7xl mx-auto px-6 py-12 pb-20">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-cosmo-teal text-xl font-bold tracking-wide uppercase">
+              Photo Gallery
+            </h2>
+            <p className="text-xs text-slate-600 mt-1">
+              {settings?.gallerySubtitle || 'View highlights from latest events'}
+            </p>
+          </div>
+          <Link href="/gallery" className="text-cosmo-teal text-xs hover:underline">
+            View All →
+          </Link>
+        </div>
+
+        {latestAlbums?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {latestAlbums.map(
+              (album: {
+                _id: string
+                title: string
+                eventDate?: string
+                coverPhoto?: unknown
+                photoCount?: number
+              }) => (
+                <Link key={album._id} href="/gallery" className="group block">
+                  <div className="aspect-video rounded-xl overflow-hidden bg-slate-100">
+                    {!!album.coverPhoto && (
+                      <img
+                        src={urlFor(album.coverPhoto).width(600).url()}
+                        alt={album.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      />
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-cosmo-navy group-hover:text-cosmo-teal transition">
+                    {album.title}
+                  </p>
+                  {typeof album.photoCount === 'number' && (
+                    <p className="text-xs text-slate-500">
+                      {album.photoCount} {album.photoCount === 1 ? 'photo' : 'photos'}
+                    </p>
+                  )}
+                </Link>
+              )
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">No photo albums uploaded yet.</p>
+        )}
+      </section>
+
+      {/* 9. Follow Our Journey Strip */}
+      {settings?.socialLinks?.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 pb-16">
+          <div className="bg-cosmo-navy text-white rounded-2xl px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="text-center md:text-left">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-wide">
+                Follow Our Journey
+              </h2>
+              <p className="mt-1 text-sm text-white/80">
+                Stay updated with event recaps, leadership stories, and community projects.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3">
+              {settings.socialLinks.map(
+                (
+                  social: { platform?: string; handle?: string; url?: string },
+                  i: number
+                ) =>
+                  social.url ? (
+                    <a
+                      key={i}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 bg-white/10 hover:bg-cosmo-teal text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full transition"
+                    >
+                      <span className="capitalize">{social.platform || 'Link'}</span>
+                      {social.handle && (
+                        <span className="font-normal opacity-80">{social.handle}</span>
+                      )}
+                    </a>
+                  ) : null
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+  )
+}
