@@ -60,6 +60,7 @@ export const teamMembersByTermQuery = `
     _id,
     name,
     role,
+    category,
     photo,
     linkedin
   }
@@ -145,13 +146,3 @@ export const memberDirectoryQuery = `*[_type == "memberDirectory"][0]{
   lastUpdated,
   "fileUrl": directoryFile.asset->url
 }`
-export const teamMembersByTermQuery = `
-  *[_type == "teamMember" && term._ref == $termId] | order(order asc, name asc) {
-    _id,
-    name,
-    role,
-    category,
-    photo,
-    linkedin
-  }
-`
