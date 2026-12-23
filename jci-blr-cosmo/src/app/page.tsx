@@ -93,4 +93,34 @@ export default async function HomePage() {
 
         <FadeUp delay={0.16} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
           <div className="text-cosmo-teal text-2xl font-bold tracking-wide">
-            <span className="text-
+            <span className="text-xs font-semibold text-cosmo-navy mr-2 uppercase">JCI</span>
+            CREED
+          </div>
+          <ul className="md:col-span-3 space-y-1.5 text-base list-disc list-inside">
+            {creed.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        </FadeUp>
+      </section>
+
+      {/* 3. Impact Stats Strip */}
+      <section>
+        <div className="max-w-7xl mx-auto px-6 pb-3">
+          <p className="text-sm sm:text-base">
+            Welcome to{' '}
+            <span className="text-cosmo-teal font-bold tracking-wide uppercase">
+              JCI {settings?.chapterName || 'Bangalore Cosmo'}
+            </span>
+          </p>
+        </div>
+        <div className="bg-cosmo-teal py-10">
+          <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+            {stats.map((stat: { value: string; label: string }, i: number) => (
+              <div key={i}>
+                <p className="text-4xl sm:text-5xl font-bold text-cosmo-navy">{stat.value}</p>
+                <p className="mt-2 text-xs tracking-widest uppercase">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
