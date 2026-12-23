@@ -1,193 +1,96 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
-import { allTermsQuery, teamMembersByTermQuery } from '@/sanity/lib/queries'
+import {
+  SITE_SETTINGS_QUERY,
+  featuredEventsQuery,
+  latestMagazineQuery,
+  latestGalleryQuery,
+} from '@/sanity/lib/queries'
+import { FadeUp, StaggerGrid, StaggerItem } from '@/components/Motion'
 
 export const revalidate = 60
 
-export default async function TeamPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ term?: string }>
-}) {
-  const { term: selectedYear } = await searchParams
-  const terms = await client.fetch(allTermsQuery).catch(() => [])
+const DEFAULT_CREED = [
+  'Faith in God gives life meaning and purpose.',
+  'Brotherhood crosses national barriers.',
+  'Free people achieve economic fairness through free enterprise.',
+  'Laws, not individuals, should govern.',
+  'Human personality is the world’s greatest treasure.',
+  'Serving humanity is life’s highest calling.',
+]
 
-  const activeTerm =
-    terms.find((t: any) => t.yearLabel === selectedYear) ||
-    terms.find((t: any) => t.isCurrent) ||
-    terms[0]
+const DEFAULT_STATS = [
+  { value: '25+', label: 'Events Last Year' },
+  { value: '1', label: 'One JCI Family' },
+  { value: '75+', label: 'Members Joined' },
+]
 
-  const members = activeTerm
-    ? await client
-        .fetch(teamMembersByTermQuery, { termId: activeTerm._id })
-        .catch(() => [])
-    : []
+export default async function HomePage() {
+  const [settings, featuredEvents, latestMagazine, latestAlbums] =
+    await Promise.all([
+      client.fetch(SITE_SETTINGS_QUERY),
+      client.fetch(featuredEventsQuery),
+      client.fetch(latestMagazineQuery),
+      client.fetch(latestGalleryQuery),
+    ])
 
-  const teamBlocks = [
-    {
-      key: 'pst',
-      title: 'PST',
-      subtitle: 'President, Secretary & Treasurer',
-      members: members.filter((m: any) => m.category === 'pst'),
-      headerClass: 'bg-cosmo-navy text-white',
-      borderClass: 'border-cosmo-navy/20',
-    },
-    {
-      key: 'executives',
-      title: 'Executives',
-      subtitle: 'Executive Committee',
-      members: members.filter((m: any) => m.category === 'executives'),
-      headerClass: 'bg-cosmo-teal text-white',
-      borderClass: 'border-cosmo-teal/30',
-    },
-    {
-      key: 'directors',
-      title: 'Directors',
-      subtitle: 'Board of Directors',
-      members: members.filter((m: any) => !m.category || m.category === 'directors'),
-      headerClass: 'bg-cosmo-ink text-white',
-      borderClass: 'border-slate-200',
-    },
-  ]
+  const creed: string[] = settings?.creed?.length ? settings.creed : DEFAULT_CREED
+  const stats = settings?.stats?.length ? settings.stats : DEFAULT_STATS
+  const opportunities = settings?.opportunities || []
+  const presidentParagraphs: string[] = settings?.presidentMessage || []
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      {/* Header + Term Switcher */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 pb-6">
-        <div className="flex items-center gap-4">
-          {activeTerm?.teamLogo && (
-            <Image
-              src={urlFor(activeTerm.teamLogo).width(160).url()}
-              alt={activeTerm.teamName}
-              width={64}
-              height={64}
-              className="h-16 w-auto object-contain rounded bg-white p-1 border border-slate-200"
+    <main className="bg-white text-cosmo-ink overflow-x-clip">
+      {/* 1. Hero Section with Blurred Background Fill */}
+      <section className="relative w-full bg-cosmo-navy overflow-hidden">
+        {!!settings?.heroImage && (
+          <>
+            <img
+              src={urlFor(settings.heroImage).width(1200).fit('crop').url()}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60 pointer-events-none"
             />
-          )}
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-cosmo-teal">
-              {activeTerm?.yearLabel ? `Term ${activeTerm.yearLabel}` : 'Our Leadership'}
-            </p>
-            <h1 className="text-3xl font-extrabold text-cosmo-navy">
-              {activeTerm?.teamName || 'Executive Board'}
-            </h1>
-            {activeTerm?.tagline && (
-              <p className="text-sm text-slate-600 mt-1">{activeTerm.tagline}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Year Switcher Pills */}
-        {terms.length > 1 && (
-          <div className="flex flex-wrap gap-2">
-            {terms.map((t: any) => {
-              const isSelected = activeTerm?._id === t._id
-              return (
-                <Link
-                  key={t._id}
-                  href={`/team?term=${encodeURIComponent(t.yearLabel)}`}
-                  className={`px-3.5 py-1.5 rounded-md text-sm font-semibold transition border ${
-                    isSelected
-                      ? 'bg-cosmo-navy text-white border-cosmo-navy'
-                      : 'bg-white text-slate-700 border-slate-300 hover:border-cosmo-teal hover:text-cosmo-teal'
-                  }`}
-                >
-                  {t.yearLabel}
-                </Link>
-              )
-            })}
-          </div>
+            <img
+              src={urlFor(settings.heroImage).width(1600).fit('crop').url()}
+              alt="JCI Bangalore Cosmo Team"
+              className="relative z-10 w-full h-auto max-h-[85vh] object-contain mx-auto block"
+            />
+          </>
         )}
-      </div>
+        <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+        <Link
+          href="/team"
+          className="absolute bottom-6 right-6 z-30 bg-cosmo-teal text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
+        >
+          {settings?.heroButtonText || 'Meet the Team'}
+        </Link>
+      </section>
 
-      {/* Categorized Team Blocks */}
-      {members.length > 0 ? (
-        <div className="mt-10 space-y-10">
-          {teamBlocks.map((block) => (
-            <section
-              key={block.key}
-              className={`rounded-2xl border ${block.borderClass} bg-white shadow-sm overflow-hidden`}
-            >
-              {/* Block Header */}
-              <div
-                className={`${block.headerClass} px-6 py-4 flex items-center justify-between`}
-              >
-                <div>
-                  <h2 className="text-xl font-bold tracking-wide uppercase">
-                    {block.title}
-                  </h2>
-                  <p className="text-xs opacity-90">{block.subtitle}</p>
-                </div>
-                <span className="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full">
-                  {block.members.length}{' '}
-                  {block.members.length === 1 ? 'Member' : 'Members'}
-                </span>
-              </div>
+      {/* 2. Vision, Mission & Creed */}
+      <section className="max-w-7xl mx-auto px-6 py-16 space-y-10">
+        <FadeUp className="grid grid-cols-1 md:grid-cols-4 gap-4 items-baseline border-b border-slate-100 pb-6">
+          <div className="text-cosmo-teal text-2xl font-bold tracking-wide">
+            <span className="text-xs font-semibold text-cosmo-navy mr-2 uppercase">JCI</span>
+            VISION
+          </div>
+          <p className="md:col-span-3 text-lg">
+            {settings?.vision || 'To be the foremost global network of young leaders.'}
+          </p>
+        </FadeUp>
 
-              {/* Block Content */}
-              <div className="p-6">
-                {block.members.length === 0 ? (
-                  <p className="text-sm text-slate-500">
-                    No members added in this section yet.
-                  </p>
-                ) : (
-                  <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                    {block.members.map((member: any) => (
-                      <div
-                        key={member._id}
-                        className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm text-center"
-                      >
-                        <div className="relative aspect-square bg-slate-100">
-                          {member.photo ? (
-                            <Image
-                              src={urlFor(member.photo).width(500).url()}
-                              alt={member.name}
-                              fill
-                              className="object-cover object-top"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-slate-400 text-3xl font-bold bg-slate-100">
-                              {member.name?.charAt(0)}
-                            </div>
-                          )}
-                        </div>
-                        <div className="p-4">
-                          <h3 className="font-bold text-cosmo-navy text-base">
-                            {member.name}
-                          </h3>
-                          <p className="text-xs font-semibold uppercase tracking-wider text-cosmo-teal mt-1">
-                            {member.role}
-                          </p>
-                          {member.linkedin && (
-                            <a
-                              href={member.linkedin}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-block mt-3 text-xs font-medium text-cosmo-navy hover:underline"
-                            >
-                              LinkedIn Profile &rarr;
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <div className="mt-10 bg-white border border-dashed border-slate-300 rounded-lg p-10 text-center text-slate-500 text-sm">
-          No team members added for this term yet. Add them in{' '}
-          <Link href="/studio" className="text-cosmo-teal font-semibold underline">
-            /studio
-          </Link>{' '}
-          under <strong>2. Team Members</strong>.
-        </div>
-      )}
-    </div>
-  )
-}
+        <FadeUp delay={0.08} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-baseline border-b border-slate-100 pb-6">
+          <div className="text-cosmo-teal text-2xl font-bold tracking-wide">
+            <span className="text-xs font-semibold text-cosmo-navy mr-2 uppercase">JCI</span>
+            MISSION
+          </div>
+          <p className="md:col-span-3 text-lg">
+            {settings?.mission ||
+              'To provide leadership development opportunities that empower young people to create positive change.'}
+          </p>
+        </FadeUp>
+
+        <FadeUp delay={0.16} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+          <div className="text-cosmo-teal text-2xl font-bold tracking-wide">
+            <span className="text-
