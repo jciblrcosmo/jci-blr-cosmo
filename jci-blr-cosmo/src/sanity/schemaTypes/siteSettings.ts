@@ -138,6 +138,50 @@ export const siteSettings = defineType({
         },
       ],
     }),
+    defineField({
+      name: 'highlights',
+      title: 'Homepage Highlights Carousel (Press & Flagship Events)',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            {
+              name: 'image',
+              title: 'Image / Clipping',
+              type: 'image',
+              options: { hotspot: true },
+              validation: (Rule: any) => Rule.required(),
+            },
+            {
+              name: 'category',
+              title: 'Type',
+              type: 'string',
+              options: {
+                list: [
+                  { title: 'Newspaper Clipping', value: 'press' },
+                  { title: 'Flagship Event', value: 'event' },
+                ],
+              },
+              initialValue: 'event',
+            },
+            {
+              name: 'title',
+              title: 'Caption / Headline',
+              type: 'string',
+            },
+            {
+              name: 'subtitle',
+              title: 'Publication or Date (Optional)',
+              type: 'string',
+            },
+          ],
+          preview: {
+            select: { title: 'title', subtitle: 'category', media: 'image' },
+          },
+        },
+      ],
+    }),
   ],
   preview: {
     prepare: () => ({ title: 'Site Settings & Homepage' }),
