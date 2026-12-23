@@ -19,6 +19,21 @@ export const teamMember = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'category',
+      title: 'Team Block / Category',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'PST', value: 'pst' },
+          { title: 'Executives', value: 'executives' },
+          { title: 'Directors', value: 'directors' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'directors',
+      validation: (r) => r.required(),
+    }),
+    defineField({
       name: 'term',
       title: 'Which Term Year?',
       type: 'reference',
