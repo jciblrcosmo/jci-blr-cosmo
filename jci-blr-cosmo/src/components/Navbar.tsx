@@ -79,7 +79,7 @@ export default function Navbar({ settings }: { settings: Settings }) {
 
       <nav className="bg-cosmo-teal text-cosmo-ink dark:bg-cosmo-teal-dark dark:text-slate-950 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 hidden md:flex items-center justify-between">
-          <ul className="flex items-center gap-8 text-sm font-medium tracking-wide">
+          <ul className="flex items-center gap-8 text-sm font-bold tracking-wide">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="hover:text-white transition-colors">
@@ -93,7 +93,7 @@ export default function Navbar({ settings }: { settings: Settings }) {
             <ThemeToggle />
             <Link
               href="/events"
-              className="bg-cosmo-navy text-white text-xs font-semibold px-5 py-2 rounded-full hover:opacity-90 transition"
+              className="bg-cosmo-navy text-white text-xs font-bold px-5 py-2 rounded-full hover:opacity-90 transition"
             >
               Upcoming Events
             </Link>
@@ -107,7 +107,7 @@ export default function Navbar({ settings }: { settings: Settings }) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="block py-1.5 text-sm font-medium hover:text-white"
+                className="block py-1.5 text-sm font-bold hover:text-white"
               >
                 {link.label}
               </Link>
@@ -115,7 +115,7 @@ export default function Navbar({ settings }: { settings: Settings }) {
             <Link
               href="/events"
               onClick={() => setOpen(false)}
-              className="inline-block mt-2 bg-cosmo-navy text-white text-xs font-semibold px-5 py-2 rounded-full"
+              className="inline-block mt-2 bg-cosmo-navy text-white text-xs font-bold px-5 py-2 rounded-full"
             >
               Upcoming Events
             </Link>
