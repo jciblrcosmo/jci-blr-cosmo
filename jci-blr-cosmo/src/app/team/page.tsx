@@ -2,7 +2,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
-import { allTermsQuery, teamMembersByTermQuery } from '@/sanity/lib/queries'
+import {
+  SITE_SETTINGS_QUERY,
+  allTermsQuery,
+  teamMembersByTermQuery,
+} from '@/sanity/lib/queries'
 
 export const revalidate = 60
 
@@ -12,7 +16,10 @@ export default async function TeamPage({
   searchParams: Promise<{ term?: string }>
 }) {
   const { term: selectedYear } = await searchParams
-  const terms = await client.fetch(allTermsQuery).catch(() => [])
+  const [terms, settings] = await Promise.all([
+    client.fetch(allTermsQuery).catch(() => []),
+    client.fetch(SITE_SETTINGS_QUERY).catch(() => null),
+  ])
 
   const activeTerm =
     terms.find((t: any) => t.yearLabel === selectedYear) ||
@@ -24,6 +31,10 @@ export default async function TeamPage({
         .fetch(teamMembersByTermQuery, { termId: activeTerm._id })
         .catch(() => [])
     : []
+
+  const zoneLogoUrl: string | undefined = settings?.themeBadge1Url
+  const themeBadgeUrl: string | undefined = settings?.themeBadge2Url
+  const hasAnyLogo = Boolean(activeTerm?.teamLogo || zoneLogoUrl || themeBadgeUrl)
 
   const teamBlocks = [
     {
@@ -54,18 +65,44 @@ export default async function TeamPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      {/* Header + Term Switcher */}
+      {/* Header + Logos + Term Switcher */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 pb-6">
-        <div className="flex items-center gap-4">
-          {activeTerm?.teamLogo && (
-            <Image
-              src={urlFor(activeTerm.teamLogo).width(160).url()}
-              alt={activeTerm.teamName}
-              width={64}
-              height={64}
-              className="h-16 w-auto object-contain rounded bg-white p-1 border border-slate-200"
-            />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          {hasAnyLogo && (
+            <div className="flex items-center gap-3">
+              {activeTerm?.teamLogo && (
+                <Image
+                  src={urlFor(activeTerm.teamLogo).width(240).url()}
+                  alt={activeTerm.teamName || 'Team Logo'}
+                  width={80}
+                  height={80}
+                  className="h-16 sm:h-20 w-auto object-contain rounded-lg bg-white p-1.5 border border-slate-200 shadow-sm"
+                />
+              )}
+              {activeTerm?.teamLogo && (zoneLogoUrl || themeBadgeUrl) && (
+                <div className="h-12 w-px bg-slate-200" />
+              )}
+              {zoneLogoUrl && (
+                <Image
+                  src={zoneLogoUrl}
+                  alt="JCI Zone Logo"
+                  width={80}
+                  height={80}
+                  className="h-16 sm:h-20 w-auto object-contain rounded-lg bg-white p-1.5 border border-slate-200 shadow-sm"
+                />
+              )}
+              {themeBadgeUrl && (
+                <Image
+                  src={themeBadgeUrl}
+                  alt="JCI Year Theme Logo"
+                  width={80}
+                  height={80}
+                  className="h-16 sm:h-20 w-auto object-contain rounded-lg bg-white p-1.5 border border-slate-200 shadow-sm"
+                />
+              )}
+            </div>
           )}
+
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-cosmo-teal">
               {activeTerm?.yearLabel ? `Term ${activeTerm.yearLabel}` : 'Our Leadership'}
