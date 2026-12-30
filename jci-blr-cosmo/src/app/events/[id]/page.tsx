@@ -4,6 +4,7 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { eventByIdQuery, SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
 import ShareEventButtons from '@/components/ShareEventButtons'
+import { ConfettiLink } from '@/components/ConfettiLink'
 
 export const revalidate = 60
 
@@ -67,6 +68,28 @@ export default async function EventDetailPage({
               {event.title}
             </h1>
 
+            {/* Optional Venue / Google Maps block */}
+            {(event.location || event.googleMapsUrl) && (
+              <div className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm">
+                <span aria-hidden="true">📍</span>
+                {event.location && (
+                  <span className="font-medium text-cosmo-navy dark:text-white">
+                    {event.location}
+                  </span>
+                )}
+                {event.googleMapsUrl && (
+                  <a
+                    href={event.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-haptic ml-auto inline-flex items-center gap-1 rounded-full bg-cosmo-teal/15 hover:bg-cosmo-teal text-cosmo-navy dark:text-cosmo-teal hover:text-white dark:hover:text-white px-3 py-1 text-xs font-semibold transition"
+                  >
+                    Open in Google Maps ↗
+                  </a>
+                )}
+              </div>
+            )}
+
             {event.description && (
               <p className="text-sm sm:text-base leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">
                 {event.description}
@@ -75,14 +98,13 @@ export default async function EventDetailPage({
 
             {event.registrationUrl && (
               <div className="pt-2">
-                <a
+                <ConfettiLink
                   href={event.registrationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  external
                   className="inline-block bg-cosmo-teal text-white text-sm font-semibold px-6 py-3 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
                 >
                   Register for this Event →
-                </a>
+                </ConfettiLink>
               </div>
             )}
 
