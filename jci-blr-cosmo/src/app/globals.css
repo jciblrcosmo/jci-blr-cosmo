@@ -1,18 +1,5 @@
-@import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
-
-@theme {
-  --color-cosmo-teal: #72b7b7;
-  --color-cosmo-teal-dark: #5c9e9e;
-  --color-cosmo-navy: #1a183c;
-  --color-cosmo-ink: #022e39;
-  --font-serif: var(--font-seasons), Georgia, serif;
-}
-
-body {
-  font-family: var(--font-serif);
-  color: #022e39;
-  background: #ffffff;
+.dark {
+  color-scheme: dark;
 }
 
 .dark body {
@@ -20,64 +7,29 @@ body {
   background: #020617;
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+/* Automatically adapt un-updated sub-pages in dark mode */
+.dark main,
+.dark section {
+  color: #e2e8f0;
 }
 
-.animate-marquee {
-  animation: marquee 25s linear infinite;
+.dark h1.text-cosmo-navy,
+.dark h2.text-cosmo-navy,
+.dark h3.text-cosmo-navy,
+.dark p.text-cosmo-navy {
+  color: #f8fafc;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+.dark .bg-white:not(header img):not([alt*="Logo"]) {
+  background-color: #0f172a;
 }
 
-@keyframes hero-sparkle {
-  0% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -80%) scale(0.2);
-  }
+.dark .border-slate-200,
+.dark .border-slate-100 {
+  border-color: #1e293b;
 }
 
-.animate-hero-sparkle {
-  animation: hero-sparkle 0.6s ease-out forwards;
-}
-
-@keyframes stamp-in {
-  0% {
-    opacity: 0;
-    transform: scale(1.35) rotate(-6deg);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(0.95) rotate(1deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-.animate-stamp-in {
-  animation: stamp-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes fade-up {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-up {
-  animation: fade-up 0.35s ease-out forwards;
+.dark .text-slate-600,
+.dark .text-slate-500 {
+  color: #cbd5e1;
 }
