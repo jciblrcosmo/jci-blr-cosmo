@@ -16,6 +16,7 @@ export const featuredEventsQuery = `
     title,
     date,
     location,
+    googleMapsUrl,
     poster,
     description,
     registrationUrl
@@ -75,6 +76,7 @@ export const allEventsQuery = `
     title,
     date,
     location,
+    googleMapsUrl,
     poster,
     description,
     registrationUrl
@@ -143,6 +145,7 @@ export const eventByIdQuery = `
     title,
     date,
     location,
+    googleMapsUrl,
     poster,
     description,
     registrationUrl
