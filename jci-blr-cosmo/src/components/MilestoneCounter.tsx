@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 export function MilestoneCounter({ value, label }: { value: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [started, setStarted] = useState(false)
+  const [inView, setInView] = useState(false)
   const [popping, setPopping] = useState(false)
 
   // Split e.g. "75+" into number=75, suffix="+"
@@ -20,20 +20,22 @@ export function MilestoneCounter({ value, label }: { value: string; label: strin
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setStarted(true)
-          observer.disconnect()
+          setInView(true)
+        } else {
+          setInView(false)
+          setDisplay(`0${suffix}`)
         }
       },
-      { threshold: 0.4 }
+      { threshold: 0.35 }
     )
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [target])
+  }, [target, suffix])
 
   useEffect(() => {
-    if (!started || target === null) return
-    const duration = 900
+    if (!inView || target === null) return
+    const duration = 2000
     const startTime = performance.now()
 
     let rafId = 0
@@ -50,7 +52,7 @@ export function MilestoneCounter({ value, label }: { value: string; label: strin
 
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [started, target, suffix])
+  }, [inView, target, suffix])
 
   const handleTap = () => {
     setPopping(true)
