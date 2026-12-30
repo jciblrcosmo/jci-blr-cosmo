@@ -1,5 +1,6 @@
 import { client } from '@/sanity/lib/client'
 import { SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
+import { CopyableContact } from '@/components/CopyableContact'
 
 export const revalidate = 60
 
@@ -41,34 +42,33 @@ export default async function ContactPage() {
           </p>
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-            {/* Email Card */}
-            <a
-              href={`mailto:${email}`}
-              className="block border border-slate-200 dark:border-slate-800 rounded-lg p-5 hover:border-cosmo-teal hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition"
-            >
-              <p className="text-sm font-semibold text-cosmo-navy dark:text-white">Email</p>
-              <p className="mt-1 text-sm sm:text-base text-slate-700 dark:text-slate-300 break-all">
-                {email}
-              </p>
-            </a>
+            {/* Click-to-copy Email Card */}
+            <CopyableContact
+              label="Email"
+              value={email}
+              copyText={email}
+              variant="card"
+            />
 
-            {/* Phone Numbers Card */}
+            {/* Click-to-copy Phone Numbers Card */}
             <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5">
-              <p className="text-sm font-semibold text-cosmo-navy dark:text-white">Phone</p>
-              <div className="mt-2 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-cosmo-navy dark:text-white">
+                  Phone
+                </p>
+                <span className="text-[11px] font-semibold text-cosmo-teal opacity-70">
+                  Tap number to copy
+                </span>
+              </div>
+              <div className="mt-2 space-y-1">
                 {phones.map((item, i) => (
-                  <a
+                  <CopyableContact
                     key={i}
-                    href={`tel:${item.number.replace(/\s+/g, '')}`}
-                    className="flex items-center justify-between text-sm sm:text-base text-slate-700 dark:text-slate-300 hover:text-cosmo-teal transition"
-                  >
-                    {item.label && (
-                      <span className="text-xs font-bold uppercase tracking-wider text-cosmo-navy dark:text-white">
-                        {item.label}
-                      </span>
-                    )}
-                    <span>{item.number}</span>
-                  </a>
+                    label={item.label}
+                    value={item.number}
+                    copyText={item.number.replace(/\s+/g, '')}
+                    variant="row"
+                  />
                 ))}
               </div>
             </div>
@@ -88,7 +88,7 @@ export default async function ContactPage() {
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-full px-5 py-2.5 text-sm font-medium text-cosmo-navy dark:text-slate-100 hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
+                      className="btn-haptic inline-flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-full px-5 py-2.5 text-sm font-medium text-cosmo-navy dark:text-slate-100 hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
                     >
                       <span className="capitalize">{social.platform || 'Social'}</span>
                       {social.handle && (
