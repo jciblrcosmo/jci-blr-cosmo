@@ -11,7 +11,7 @@ export const activeTermQuery = `
 `
 
 export const featuredEventsQuery = `
-  *[_type == "event" && date >= now()] | order(date asc)[0...3] {
+  *[_type == "event" && date >= now() && isFeatured == true] | order(date asc)[0...3] {
     _id,
     title,
     date,
