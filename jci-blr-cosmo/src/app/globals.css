@@ -15,9 +15,54 @@ body {
   background: #ffffff;
 }
 
+.dark {
+  color-scheme: dark;
+}
+
 .dark body {
   color: #f1f5f9;
   background: #020617;
+}
+
+/* Site-wide dark mode fallback for sub-pages (Events, Directory, Contact, Magazine, Gallery) */
+.dark .bg-white:not(img):not([alt*="Logo"]) {
+  background-color: #0f172a;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-100 {
+  background-color: #1e293b;
+}
+
+.dark .text-cosmo-navy,
+.dark .text-cosmo-ink,
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: #f8fafc;
+}
+
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: #94a3b8;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #334155;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
 }
 
 @keyframes marquee {
