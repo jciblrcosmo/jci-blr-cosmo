@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { FooterStamp } from '@/components/FooterStamp'
+import { DiscoveryPoll } from '@/components/DiscoveryPoll'
 
 type SocialLink = {
   platform?: string
@@ -98,6 +99,11 @@ export default function Footer({ settings }: { settings: Settings }) {
             )}
           </div>
         </div>
+      </div>
+
+      {/* One-tap "How Did You Find Us?" Poll */}
+      <div className="max-w-7xl mx-auto px-6 pb-8">
+        <DiscoveryPoll />
       </div>
 
       {/* Bottom bar with Footer Stamp and subtle Admin Studio link */}
