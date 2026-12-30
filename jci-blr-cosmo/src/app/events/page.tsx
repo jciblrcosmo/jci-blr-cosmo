@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { allEventsQuery } from '@/sanity/lib/queries'
+import { SurpriseButton } from '@/components/SurpriseButton'
 
 export const revalidate = 60
 
@@ -15,6 +16,8 @@ export default async function EventsPage() {
     .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
   const past = events.filter((e: any) => new Date(e.date) < now)
+
+  const surpriseHrefs = events.map((e: any) => `/events/${e._id}`)
 
   const renderCard = (event: any, isUpcoming: boolean) => (
     <div
@@ -69,7 +72,7 @@ export default async function EventsPage() {
                 href={event.registrationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block w-full text-center bg-cosmo-navy dark:bg-cosmo-teal text-white text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-cosmo-teal-dark dark:hover:opacity-90 transition"
+                className="btn-haptic inline-block w-full text-center bg-cosmo-navy dark:bg-cosmo-teal text-white text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-cosmo-teal-dark dark:hover:opacity-90 transition"
               >
                 Register via Google Form
               </a>
@@ -86,13 +89,17 @@ export default async function EventsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-cosmo-teal">
-          Events & Initiatives
-        </p>
-        <h1 className="text-3xl font-extrabold text-cosmo-navy dark:text-white mt-1">
-          Chapter Calendar
-        </h1>
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-cosmo-teal">
+            Events & Initiatives
+          </p>
+          <h1 className="text-3xl font-extrabold text-cosmo-navy dark:text-white mt-1">
+            Chapter Calendar
+          </h1>
+        </div>
+
+        <SurpriseButton hrefs={surpriseHrefs} label="Surprise Me" />
       </div>
 
       {/* Upcoming */}
