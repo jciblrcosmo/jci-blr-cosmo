@@ -5,6 +5,7 @@ export const activeTermQuery = `
     teamName,
     tagline,
     jciIndiaLogo,
+    jciZoneLogo,
     teamLogo
   }
 `
@@ -51,6 +52,8 @@ export const allTermsQuery = `
     teamName,
     tagline,
     teamLogo,
+    jciIndiaLogo,
+    jciZoneLogo,
     isCurrent
   }
 `
