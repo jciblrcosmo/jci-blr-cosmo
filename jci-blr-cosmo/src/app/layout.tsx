@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import { LateNightToast } from '@/components/LateNightToast'
 import { client } from '@/sanity/lib/client'
 import { SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
 
@@ -36,6 +37,16 @@ export const metadata: Metadata = {
   },
 }
 
+const themeInitScript = `
+  (function() {
+    try {
+      var saved = localStorage.getItem('cosmo-theme');
+      var prefersDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (prefersDark) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  })();
+`
+
 export default async function RootLayout({
   children,
 }: {
@@ -44,11 +55,15 @@ export default async function RootLayout({
   const settings = await client.fetch(SITE_SETTINGS_QUERY)
 
   return (
-    <html lang="en" className={theSeasons.variable}>
-      <body className="font-serif bg-white text-cosmo-ink antialiased">
+    <html lang="en" className={theSeasons.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="font-serif bg-white dark:bg-slate-950 text-cosmo-ink dark:text-slate-100 antialiased transition-colors duration-200">
         <Navbar settings={settings} />
         {children}
         <Footer settings={settings} />
+        <LateNightToast />
       </body>
     </html>
   )
