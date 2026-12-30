@@ -35,7 +35,7 @@ export default async function EventDetailPage({
   )
 
   return (
-    <main className="bg-white text-cosmo-ink min-h-screen">
+    <main className="bg-white dark:bg-slate-950 text-cosmo-ink dark:text-slate-100 min-h-screen transition-colors">
       <div className="max-w-5xl mx-auto px-6 py-12">
         <Link
           href="/events"
@@ -46,7 +46,7 @@ export default async function EventDetailPage({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
           {/* Full Poster (no head cropping) */}
-          <div className="rounded-xl overflow-hidden bg-slate-100 shadow-sm">
+          <div className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
             {!!event.poster && (
               <img
                 src={urlFor(event.poster).width(1000).url()}
@@ -63,12 +63,12 @@ export default async function EventDetailPage({
               {event.location ? ` · ${event.location}` : ''}
             </p>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-cosmo-navy">
+            <h1 className="text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white">
               {event.title}
             </h1>
 
             {event.description && (
-              <p className="text-sm sm:text-base leading-relaxed whitespace-pre-line text-slate-700">
+              <p className="text-sm sm:text-base leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">
                 {event.description}
               </p>
             )}
@@ -87,8 +87,8 @@ export default async function EventDetailPage({
             )}
 
             {/* Share Buttons */}
-            <div className="pt-4 border-t border-slate-100 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Invite Your Friends
               </p>
               <ShareEventButtons title={event.title} eventId={event._id} />
@@ -96,19 +96,19 @@ export default async function EventDetailPage({
 
             {/* Social Tag Callout */}
             {instagram?.handle && (
-              <div className="bg-cosmo-teal/10 border border-cosmo-teal/20 rounded-lg p-4 text-xs sm:text-sm text-cosmo-ink">
+              <div className="bg-cosmo-teal/10 dark:bg-cosmo-teal/15 border border-cosmo-teal/20 dark:border-cosmo-teal/30 rounded-lg p-4 text-xs sm:text-sm text-cosmo-ink dark:text-slate-200">
                 Attending this event? Tag us{' '}
                 {instagram.url ? (
                   <a
                     href={instagram.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-cosmo-navy hover:text-cosmo-teal underline"
+                    className="font-semibold text-cosmo-navy dark:text-white hover:text-cosmo-teal underline"
                   >
                     {instagram.handle}
                   </a>
                 ) : (
-                  <span className="font-semibold text-cosmo-navy">
+                  <span className="font-semibold text-cosmo-navy dark:text-white">
                     {instagram.handle}
                   </span>
                 )}{' '}
