@@ -25,13 +25,13 @@ export function FooterStamp({ text = 'JCI Bangalore Cosmo' }: { text?: string })
   }, [])
 
   return (
-    <div ref={ref} className="inline-flex items-center gap-2 mt-3">
+    <div ref={ref} className="inline-flex items-center gap-2 mt-2 sm:mt-0">
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border border-cosmo-teal/40 bg-cosmo-teal/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-cosmo-teal transition-all duration-500 ${
+        className={`inline-flex items-center gap-1.5 rounded-full bg-cosmo-navy px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-white shadow-sm border border-white/20 transition-all duration-500 ${
           stamped ? 'opacity-100 scale-100 animate-stamp-in' : 'opacity-0 scale-125'
         }`}
       >
-        <span>✦</span>
+        <span className="text-cosmo-teal">✦</span>
         <span>{text}</span>
       </span>
     </div>
