@@ -4,6 +4,7 @@ import { urlFor } from '@/sanity/lib/image'
 import HighlightsCarousel, { type HighlightSlide } from '@/components/HighlightsCarousel'
 import {
   SITE_SETTINGS_QUERY,
+  activeTermQuery,
   featuredEventsQuery,
   latestMagazineQuery,
   latestGalleryQuery,
@@ -28,9 +29,10 @@ const DEFAULT_STATS = [
 ]
 
 export default async function HomePage() {
-  const [settings, featuredEvents, latestMagazine, latestAlbums] =
+  const [settings, activeTerm, featuredEvents, latestMagazine, latestAlbums] =
     await Promise.all([
       client.fetch(SITE_SETTINGS_QUERY),
+      client.fetch(activeTermQuery).catch(() => null),
       client.fetch(featuredEventsQuery),
       client.fetch(latestMagazineQuery),
       client.fetch(latestGalleryQuery),
@@ -40,6 +42,17 @@ export default async function HomePage() {
   const stats = settings?.stats?.length ? settings.stats : DEFAULT_STATS
   const opportunities = settings?.opportunities || []
   const presidentParagraphs: string[] = settings?.presidentMessage || []
+
+  const teamLogoUrl: string | undefined = activeTerm?.teamLogo
+    ? urlFor(activeTerm.teamLogo).width(240).url()
+    : undefined
+  const jciIndiaLogoUrl: string | undefined = activeTerm?.jciIndiaLogo
+    ? urlFor(activeTerm.jciIndiaLogo).width(240).url()
+    : undefined
+  const jciZoneLogoUrl: string | undefined = activeTerm?.jciZoneLogo
+    ? urlFor(activeTerm.jciZoneLogo).width(240).url()
+    : undefined
+  const hasTermLogos = Boolean(teamLogoUrl || jciIndiaLogoUrl || jciZoneLogoUrl)
 
   const highlightSlides: HighlightSlide[] = (settings?.highlights || [])
     .filter((h: any) => h?.image)
@@ -71,12 +84,64 @@ export default async function HomePage() {
         )}
         <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
         <Link
-          href="/team"
+          href={
+            activeTerm?.yearLabel
+              ? `/team?term=${encodeURIComponent(activeTerm.yearLabel)}`
+              : '/team'
+          }
           className="absolute bottom-6 right-6 z-30 bg-cosmo-teal text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
         >
           {settings?.heroButtonText || 'Meet the Team'}
         </Link>
       </section>
+
+      {/* Active Term Branding Strip (Mobile-Friendly) */}
+      {(activeTerm || hasTermLogos) && (
+        <section className="border-b border-slate-100 bg-slate-50/70">
+          <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-center sm:text-left">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-cosmo-teal">
+                {activeTerm?.yearLabel ? `Term ${activeTerm.yearLabel}` : 'Current Term'}
+              </p>
+              <p className="text-lg font-extrabold text-cosmo-navy">
+                {activeTerm?.teamName || 'Executive Board'}
+              </p>
+              {activeTerm?.tagline && (
+                <p className="text-xs text-slate-600 mt-0.5">{activeTerm.tagline}</p>
+              )}
+            </div>
+
+            {hasTermLogos && (
+              <div className="flex items-center justify-center gap-3">
+                {teamLogoUrl && (
+                  <img
+                    src={teamLogoUrl}
+                    alt={activeTerm?.teamName || 'Team Logo'}
+                    className="h-12 sm:h-14 w-auto object-contain rounded-lg bg-white p-1.5 border border-slate-200 shadow-sm"
+                  />
+                )}
+                {teamLogoUrl && (jciIndiaLogoUrl || jciZoneLogoUrl) && (
+                  <div className="h-9 w-px bg-slate-200" />
+                )}
+                {jciIndiaLogoUrl && (
+                  <img
+                    src={jciIndiaLogoUrl}
+                    alt="JCI India Logo"
+                    className="h-12 sm:h-14 w-auto object-contain rounded-lg bg-white p-1.5 border border-slate-200 shadow-sm"
+                  />
+                )}
+                {jciZoneLogoUrl && (
+                  <img
+                    src={jciZoneLogoUrl}
+                    alt="JCI Zone Logo"
+                    className="h-12 sm:h-14 w-auto object-contain rounded-lg bg-white p-1.5 border border-slate-200 shadow-sm"
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 2. Vision, Mission & Creed */}
       <section className="max-w-7xl mx-auto px-6 py-16 space-y-10">
