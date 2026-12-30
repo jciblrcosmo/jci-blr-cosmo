@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FooterStamp } from '@/components/FooterStamp'
 
 type SocialLink = {
   platform?: string
@@ -29,7 +30,7 @@ export default function Footer({ settings }: { settings: Settings }) {
   const phone = settings?.contactPhone || ''
 
   return (
-    <footer className="bg-cosmo-teal text-white">
+    <footer className="bg-cosmo-teal dark:bg-cosmo-teal-dark text-white transition-colors">
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
           <h3 className="text-cosmo-navy text-xl font-bold tracking-wide uppercase">
@@ -99,12 +100,15 @@ export default function Footer({ settings }: { settings: Settings }) {
         </div>
       </div>
 
-      {/* Bottom bar with subtle Admin Studio link */}
+      {/* Bottom bar with Footer Stamp and subtle Admin Studio link */}
       <div className="border-t border-white/20">
         <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/90">
-          <p>
-            © {new Date().getFullYear()} JCI {settings?.chapterName || 'Bangalore Cosmo'}. All rights reserved.
-          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+            <p>
+              © {new Date().getFullYear()} JCI {settings?.chapterName || 'Bangalore Cosmo'}. All rights reserved.
+            </p>
+            <FooterStamp text="Made for Cosmo" />
+          </div>
           <Link
             href="/studio"
             className="text-cosmo-navy font-semibold hover:underline"
