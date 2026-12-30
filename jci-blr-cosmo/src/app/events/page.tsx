@@ -19,12 +19,12 @@ export default async function EventsPage() {
   const renderCard = (event: any, isUpcoming: boolean) => (
     <div
       key={event._id}
-      className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition flex flex-col group"
+      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition flex flex-col group"
     >
       {/* Clickable area linking to full event details */}
       <Link href={`/events/${event._id}`} className="flex flex-col flex-grow">
         {event.poster && (
-          <div className="relative aspect-[16/9] bg-slate-100 overflow-hidden">
+          <div className="relative aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <Image
               src={urlFor(event.poster).width(640).url()}
               alt={event.title}
@@ -34,7 +34,7 @@ export default async function EventsPage() {
           </div>
         )}
         <div className="p-5 pb-3 flex flex-col flex-grow">
-          <p className="text-xs font-semibold uppercase tracking-wider text-jci-blue">
+          <p className="text-xs font-semibold uppercase tracking-wider text-cosmo-teal">
             {new Date(event.date).toLocaleDateString('en-IN', {
               day: 'numeric',
               month: 'short',
@@ -42,11 +42,11 @@ export default async function EventsPage() {
             })}
             {event.location ? ` • ${event.location}` : ''}
           </p>
-          <h3 className="mt-2 text-lg font-bold text-jci-dark group-hover:text-jci-blue transition">
+          <h3 className="mt-2 text-lg font-bold text-cosmo-navy dark:text-white group-hover:text-cosmo-teal transition">
             {event.title}
           </h3>
           {event.description && (
-            <p className="mt-2 text-sm text-slate-600 line-clamp-3">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 line-clamp-3">
               {event.description}
             </p>
           )}
@@ -57,7 +57,7 @@ export default async function EventsPage() {
       <div className="px-5 pb-5 mt-auto pt-2 space-y-2">
         <Link
           href={`/events/${event._id}`}
-          className="inline-block text-xs font-semibold text-jci-blue hover:underline"
+          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
         >
           View Details →
         </Link>
@@ -69,12 +69,12 @@ export default async function EventsPage() {
                 href={event.registrationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block w-full text-center bg-jci-navy text-white text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-jci-blue transition"
+                className="inline-block w-full text-center bg-cosmo-navy dark:bg-cosmo-teal text-white text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-cosmo-teal-dark dark:hover:opacity-90 transition"
               >
                 Register via Google Form
               </a>
             ) : (
-              <span className="inline-block text-xs font-medium text-slate-500">
+              <span className="inline-block text-xs font-medium text-slate-500 dark:text-slate-400">
                 Registration link coming soon
               </span>
             )}
@@ -86,26 +86,31 @@ export default async function EventsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-jci-blue">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
+        <p className="text-xs font-bold uppercase tracking-widest text-cosmo-teal">
           Events & Initiatives
         </p>
-        <h1 className="text-3xl font-extrabold text-jci-dark mt-1">
+        <h1 className="text-3xl font-extrabold text-cosmo-navy dark:text-white mt-1">
           Chapter Calendar
         </h1>
       </div>
 
       {/* Upcoming */}
       <section className="mt-10">
-        <h2 className="text-xl font-bold text-jci-dark mb-6">Upcoming & Ongoing</h2>
+        <h2 className="text-xl font-bold text-cosmo-navy dark:text-white mb-6">
+          Upcoming & Ongoing
+        </h2>
         {upcoming.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-3">
             {upcoming.map((e: any) => renderCard(e, true))}
           </div>
         ) : (
-          <div className="bg-white border border-dashed border-slate-300 rounded-lg p-8 text-center text-slate-500 text-sm">
+          <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-8 text-center text-slate-500 dark:text-slate-400 text-sm">
             No upcoming events right now. Add one in{' '}
-            <Link href="/studio" className="text-jci-blue font-semibold underline">/studio</Link>.
+            <Link href="/studio" className="text-cosmo-teal font-semibold underline">
+              /studio
+            </Link>
+            .
           </div>
         )}
       </section>
@@ -113,7 +118,9 @@ export default async function EventsPage() {
       {/* Past */}
       {past.length > 0 && (
         <section className="mt-14">
-          <h2 className="text-xl font-bold text-jci-dark mb-6">Past Events</h2>
+          <h2 className="text-xl font-bold text-cosmo-navy dark:text-white mb-6">
+            Past Events
+          </h2>
           <div className="grid gap-6 md:grid-cols-3 opacity-90">
             {past.map((e: any) => renderCard(e, false))}
           </div>
