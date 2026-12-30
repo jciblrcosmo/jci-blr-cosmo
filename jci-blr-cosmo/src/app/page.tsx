@@ -4,6 +4,8 @@ import { urlFor } from '@/sanity/lib/image'
 import HighlightsCarousel, { type HighlightSlide } from '@/components/HighlightsCarousel'
 import { HeroSparkleTrail } from '@/components/HeroSparkleTrail'
 import { MilestoneCounter } from '@/components/MilestoneCounter'
+import { EventCountdown } from '@/components/EventCountdown'
+import { ConfettiLink } from '@/components/ConfettiLink'
 import {
   SITE_SETTINGS_QUERY,
   activeTermQuery,
@@ -92,7 +94,7 @@ export default async function HomePage() {
                 ? `/team?term=${encodeURIComponent(activeTerm.yearLabel)}`
                 : '/team'
             }
-            className="absolute bottom-6 right-6 z-30 bg-cosmo-teal text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
+            className="btn-haptic absolute bottom-6 right-6 z-30 bg-cosmo-teal text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
           >
             {settings?.heroButtonText || 'Meet the Team'}
           </Link>
@@ -245,7 +247,7 @@ export default async function HomePage() {
         </FadeUp>
       </section>
 
-      {/* 5. Opportunities Grid */}
+      {/* 5. Opportunities Grid with Interactive Hover Lift & Teal Glow */}
       {opportunities.length > 0 && (
         <section className="max-w-7xl mx-auto px-6 py-12">
           <h2 className="text-center text-cosmo-teal text-xl sm:text-2xl font-bold tracking-wide uppercase mb-10">
@@ -256,7 +258,7 @@ export default async function HomePage() {
             {opportunities.map((item: { title: string; description: string }, i: number) => (
               <StaggerItem
                 key={i}
-                className="bg-cosmo-teal dark:bg-cosmo-teal-dark rounded-xl p-6 text-center shadow-sm hover:-translate-y-1 hover:shadow-md transition"
+                className="opportunity-card bg-cosmo-teal dark:bg-cosmo-teal-dark rounded-xl p-6 text-center shadow-sm"
               >
                 <h3 className="text-white text-sm font-bold tracking-wider uppercase mb-3">
                   {item.title}
@@ -284,28 +286,41 @@ export default async function HomePage() {
         {featuredEvents?.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredEvents.map(
-              (ev: {
-                _id: string
-                title: string
-                date: string
-                location?: string
-                poster?: unknown
-                registrationUrl?: string
-              }) => (
+              (
+                ev: {
+                  _id: string
+                  title: string
+                  date: string
+                  location?: string
+                  poster?: unknown
+                  registrationUrl?: string
+                },
+                idx: number
+              ) => (
                 <div
                   key={ev._id}
                   className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
                 >
                   {!!ev.poster && (
-                    <div className="aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="relative aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <img
                         src={urlFor(ev.poster).width(700).url()}
                         alt={ev.title}
                         className="w-full h-full object-cover object-top"
                       />
+                      {idx === 0 && (
+                        <div className="absolute top-3 left-3">
+                          <EventCountdown date={ev.date} />
+                        </div>
+                      )}
                     </div>
                   )}
                   <div className="p-5 flex-1 flex flex-col">
+                    {!ev.poster && idx === 0 && (
+                      <div className="mb-2">
+                        <EventCountdown date={ev.date} />
+                      </div>
+                    )}
                     <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       {new Date(ev.date).toLocaleDateString('en-IN', {
                         day: 'numeric',
@@ -317,16 +332,15 @@ export default async function HomePage() {
                     <h3 className="mt-2 text-lg font-bold text-cosmo-navy dark:text-white">
                       {ev.title}
                     </h3>
-                    <div className="mt-auto pt-4">
+                    <div className="mt-auto pt-4 flex items-center gap-4">
                       {ev.registrationUrl ? (
-                        <a
+                        <ConfettiLink
                           href={ev.registrationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          external
                           className="inline-block text-xs font-semibold text-cosmo-teal hover:underline"
                         >
                           Register Now →
-                        </a>
+                        </ConfettiLink>
                       ) : (
                         <Link
                           href={`/events/${ev._id}`}
@@ -367,18 +381,17 @@ export default async function HomePage() {
           </p>
           <div className="flex flex-wrap gap-3">
             {(latestMagazine?.pdfUrl || latestMagazine?.externalLink) && (
-              <a
+              <ConfettiLink
                 href={latestMagazine.pdfUrl || latestMagazine.externalLink}
-                target="_blank"
-                rel="noopener noreferrer"
+                external
                 className="inline-block bg-cosmo-navy dark:bg-cosmo-teal text-white rounded-full px-5 py-2 text-xs font-semibold hover:opacity-90 transition"
               >
                 Read Latest Issue
-              </a>
+              </ConfettiLink>
             )}
             <Link
               href="/magazine"
-              className="inline-block border border-slate-300 dark:border-slate-700 rounded-full px-5 py-2 text-xs font-semibold hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
+              className="btn-haptic inline-block border border-slate-300 dark:border-slate-700 rounded-full px-5 py-2 text-xs font-semibold hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
             >
               Magazine Archive
             </Link>
@@ -494,7 +507,7 @@ export default async function HomePage() {
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-white/10 hover:bg-cosmo-teal text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full transition"
+                      className="btn-haptic inline-flex items-center gap-2 bg-white/10 hover:bg-cosmo-teal text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full transition"
                     >
                       <span className="capitalize">{social.platform || 'Link'}</span>
                       {social.handle && (
