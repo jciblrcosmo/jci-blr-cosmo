@@ -29,13 +29,13 @@ export default async function ContactPage() {
   const socialLinks: SocialLink[] = settings?.socialLinks || []
 
   return (
-    <main className="bg-white text-cosmo-ink min-h-[70vh] py-16 px-6">
+    <main className="bg-white dark:bg-slate-950 text-cosmo-ink dark:text-slate-100 min-h-[70vh] py-16 px-6 transition-colors">
       <div className="max-w-5xl mx-auto">
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-8 sm:p-10">
-          <h1 className="text-2xl sm:text-3xl font-bold text-cosmo-navy">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-8 sm:p-10">
+          <h1 className="text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white">
             Connect With Us
           </h1>
-          <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl">
+          <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
             Interested in joining JCI Bangalore Cosmo, partnering on a project,
             or attending our next event? Reach out to our leadership team.
           </p>
@@ -44,26 +44,26 @@ export default async function ContactPage() {
             {/* Email Card */}
             <a
               href={`mailto:${email}`}
-              className="block border border-slate-200 rounded-lg p-5 hover:border-cosmo-teal hover:bg-slate-50/50 transition"
+              className="block border border-slate-200 dark:border-slate-800 rounded-lg p-5 hover:border-cosmo-teal hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition"
             >
-              <p className="text-sm font-semibold text-cosmo-navy">Email</p>
-              <p className="mt-1 text-sm sm:text-base text-slate-700 break-all">
+              <p className="text-sm font-semibold text-cosmo-navy dark:text-white">Email</p>
+              <p className="mt-1 text-sm sm:text-base text-slate-700 dark:text-slate-300 break-all">
                 {email}
               </p>
             </a>
 
             {/* Phone Numbers Card */}
-            <div className="border border-slate-200 rounded-lg p-5">
-              <p className="text-sm font-semibold text-cosmo-navy">Phone</p>
+            <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5">
+              <p className="text-sm font-semibold text-cosmo-navy dark:text-white">Phone</p>
               <div className="mt-2 space-y-2">
                 {phones.map((item, i) => (
                   <a
                     key={i}
                     href={`tel:${item.number.replace(/\s+/g, '')}`}
-                    className="flex items-center justify-between text-sm sm:text-base text-slate-700 hover:text-cosmo-teal transition"
+                    className="flex items-center justify-between text-sm sm:text-base text-slate-700 dark:text-slate-300 hover:text-cosmo-teal transition"
                   >
                     {item.label && (
-                      <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                      <span className="text-xs font-bold uppercase tracking-wider text-cosmo-navy dark:text-white">
                         {item.label}
                       </span>
                     )}
@@ -76,8 +76,8 @@ export default async function ContactPage() {
 
           {/* Follow Us / Social Links */}
           {socialLinks.length > 0 && (
-            <div className="mt-8 pt-8 border-t border-slate-100">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-cosmo-navy mb-4">
+            <div className="mt-8 pt-8 border-t border-slate-100 dark:border-slate-800">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-cosmo-navy dark:text-white mb-4">
                 Follow Us
               </h2>
               <div className="flex flex-wrap gap-3">
@@ -88,7 +88,7 @@ export default async function ContactPage() {
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 border border-slate-200 rounded-full px-5 py-2.5 text-sm font-medium text-cosmo-navy hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
+                      className="inline-flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-full px-5 py-2.5 text-sm font-medium text-cosmo-navy dark:text-slate-100 hover:bg-cosmo-teal hover:text-white hover:border-cosmo-teal transition"
                     >
                       <span className="capitalize">{social.platform || 'Social'}</span>
                       {social.handle && (
