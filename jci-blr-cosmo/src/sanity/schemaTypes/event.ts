@@ -21,6 +21,13 @@ export const event = defineType({
       name: 'location',
       title: 'Venue / Location',
       type: 'string',
+      description: 'Optional. Shown on the event card and details page if filled in.',
+    }),
+    defineField({
+      name: 'googleMapsUrl',
+      title: 'Google Maps Link',
+      type: 'url',
+      description: 'Optional. Paste a Google Maps share link (e.g., https://maps.app.goo.gl/...).',
     }),
     defineField({
       name: 'poster',
