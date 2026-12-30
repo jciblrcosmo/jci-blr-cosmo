@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   title: 'JCI Bangalore Cosmo',
   description:
     'Junior Chamber International Bangalore Cosmo — Inspiring Leaders, Empowering Communities.',
+  verification: {
+    google: 'O0q3PnHA93525rhzN7WEs5W_H7EVW4FrTNwsyWChdhk',
+  },
   openGraph: {
     title: 'JCI Bangalore Cosmo',
     description:
