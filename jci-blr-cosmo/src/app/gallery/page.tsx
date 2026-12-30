@@ -3,21 +3,27 @@ import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { allGalleryAlbumsQuery } from '@/sanity/lib/queries'
+import { SurpriseButton } from '@/components/SurpriseButton'
 
 export const revalidate = 60
 
 export default async function GalleryPage() {
   const albums = await client.fetch(allGalleryAlbumsQuery).catch(() => [])
+  const surpriseHrefs = albums.map((album: any) => `/gallery#album-${album._id}`)
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-jci-blue">
-          Memories & Moments
-        </p>
-        <h1 className="text-3xl font-extrabold text-jci-dark mt-1">
-          Photo Gallery
-        </h1>
+      <div className="border-b border-slate-200 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-jci-blue">
+            Memories & Moments
+          </p>
+          <h1 className="text-3xl font-extrabold text-jci-dark mt-1">
+            Photo Gallery
+          </h1>
+        </div>
+
+        <SurpriseButton hrefs={surpriseHrefs} label="Surprise Me" />
       </div>
 
       {albums.length > 0 ? (
@@ -41,7 +47,11 @@ export default async function GalleryPage() {
                   : []
 
             return (
-              <section key={album._id}>
+              <section
+                key={album._id}
+                id={`album-${album._id}`}
+                className="scroll-mt-36"
+              >
                 <div className="flex items-baseline justify-between mb-4">
                   <h2 className="text-2xl font-bold text-jci-dark">{album.title}</h2>
                   {album.eventDate && (
