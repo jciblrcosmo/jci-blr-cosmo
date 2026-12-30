@@ -3,7 +3,7 @@ import { client } from '@/sanity/lib/client'
 import { allEventsQuery } from '@/sanity/lib/queries'
 
 // Replace with your live production domain (no trailing slash)
-const BASE_URL = 'https://jci-blr-cosmo.vercel.app/'
+const BASE_URL = 'https://jci-blr-cosmo.vercel.app'
 
 export const revalidate = 3600
 
