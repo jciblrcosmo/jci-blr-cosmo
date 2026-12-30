@@ -34,14 +34,23 @@ export const term = defineType({
       name: 'jciIndiaLogo',
       title: 'JCI India Logo (Corner)',
       type: 'image',
-      description: 'Upload the JCI India logo for this term (replaces the default JCI badge in the navbar).',
+      description:
+        'Upload the JCI India logo for this term (replaces the default JCI badge in the navbar).',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'jciZoneLogo',
+      title: 'JCI Zone Logo',
+      type: 'image',
+      description: 'Upload the JCI Zone logo for this term.',
       options: { hotspot: true },
     }),
     defineField({
       name: 'isCurrent',
       title: 'Set as Active Term on Website?',
       type: 'boolean',
-      description: 'Turn this ON for the current year so the navbar and hero display it.',
+      description:
+        'Turn this ON for the current year so the navbar and hero display it.',
       initialValue: false,
     }),
   ],
