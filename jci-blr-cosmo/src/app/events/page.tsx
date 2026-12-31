@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { allEventsQuery } from '@/sanity/lib/queries'
-import { SurpriseButton } from '@/components/SurpriseButton'
 import {
   classifyEvent,
   formatEventDateIST,
@@ -19,8 +18,6 @@ type SanityImageParam = Parameters<typeof urlFor>[0]
 export default async function EventsPage() {
   const events = await client.fetch<EventRecord[]>(allEventsQuery).catch(() => [])
   const { upcomingAndOngoing, past } = partitionEvents(events || [])
-
-  const surpriseHrefs = (events || []).map((e) => `/events/${e._id}`)
 
   const gridClass = (count: number) =>
     count === 1
@@ -112,17 +109,13 @@ export default async function EventsPage() {
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-            Events & Initiatives
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white mt-1">
-            Chapter Calendar
-          </h1>
-        </div>
-
-        <SurpriseButton hrefs={surpriseHrefs} label="Surprise Me" />
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
+          Events & Initiatives
+        </p>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white mt-1">
+          Chapter Calendar
+        </h1>
       </div>
 
       {/* Upcoming & Ongoing */}
