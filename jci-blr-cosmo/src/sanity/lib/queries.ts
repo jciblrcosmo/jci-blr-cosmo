@@ -167,3 +167,28 @@ export const memberDirectoryQuery = `*[_type == "memberDirectory"][0]{
   lastUpdated,
   "fileUrl": directoryFile.asset->url
 }`
+
+export const allPastPresidentsQuery = `
+  *[_type == "pastPresident"] | order(coalesce(order, 9999) asc, termYear desc, name asc) {
+    _id,
+    name,
+    "slug": slug.current,
+    termYear,
+    teamName,
+    photo,
+    shortPreview
+  }
+`
+
+export const pastPresidentBySlugQuery = `
+  *[_type == "pastPresident" && slug.current == $slug][0] {
+    _id,
+    name,
+    "slug": slug.current,
+    termYear,
+    teamName,
+    photo,
+    shortPreview,
+    message
+  }
+`
