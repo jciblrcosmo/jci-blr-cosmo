@@ -364,4 +364,4 @@ export default async function HomePage() {
       </section>
 
       {/* 4. JCI Vision, Mission & Creed */}
-      <section className="bg-slate-50/70 dark:bg-slate-900/50 border-y
+      <section className="bg-slate-50/70 dark:bg-slate-900/50 border-y border-slate-100 dark:border-slate-800">
