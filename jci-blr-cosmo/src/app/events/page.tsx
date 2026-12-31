@@ -14,6 +14,8 @@ import {
 
 export const revalidate = 60
 
+type SanityImageParam = Parameters<typeof urlFor>[0]
+
 export default async function EventsPage() {
   const events = await client.fetch<EventRecord[]>(allEventsQuery).catch(() => [])
   const { upcomingAndOngoing, past } = partitionEvents(events || [])
@@ -42,7 +44,7 @@ export default async function EventsPage() {
           {!!event.poster && (
             <div className="relative aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <Image
-                src={urlFor(event.poster).width(640).url()}
+                src={urlFor(event.poster as SanityImageParam).width(640).url()}
                 alt={event.title}
                 fill
                 className="object-cover object-top group-hover:scale-105 transition duration-300"
