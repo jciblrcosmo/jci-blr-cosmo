@@ -26,6 +26,12 @@ export const revalidate = 60
 
 type SanityImageParam = Parameters<typeof urlFor>[0]
 
+type OpportunityItem = {
+  title?: string
+  description?: string
+  tier?: 'core' | 'additional'
+}
+
 const DEFAULT_CREED = [
   'Faith in God gives life meaning and purpose.',
   'Brotherhood crosses national barriers.',
@@ -40,21 +46,6 @@ const DEFAULT_STATS = [
   { value: '1', label: 'One JCI Family' },
   { value: '75+', label: 'Members Joined' },
 ]
-
-const CORE_PORTFOLIO_KEYWORDS = [
-  'local organisation',
-  'local organization',
-  'business development',
-  'individual development',
-  'growth & development',
-  'growth and development',
-  'community development',
-]
-
-function isCorePortfolio(title: string): boolean {
-  const lower = title.toLowerCase().trim()
-  return CORE_PORTFOLIO_KEYWORDS.some((kw) => lower.includes(kw))
-}
 
 export default async function HomePage() {
   const [settings, activeTerm, allEvents, latestMagazine, latestAlbums] =
@@ -71,11 +62,11 @@ export default async function HomePage() {
 
   const creed: string[] = settings?.creed?.length ? settings.creed : DEFAULT_CREED
   const stats = settings?.stats?.length ? settings.stats : DEFAULT_STATS
-  const opportunities: { title: string; description: string }[] =
-    settings?.opportunities || []
+  const opportunities: OpportunityItem[] = settings?.opportunities || []
 
-  const corePortfolios = opportunities.filter((item) => isCorePortfolio(item.title || ''))
-  const otherWings = opportunities.filter((item) => !isCorePortfolio(item.title || ''))
+  // Controlled directly by the "Display Group" radio toggle in Sanity Studio
+  const corePortfolios = opportunities.filter((item) => item.tier !== 'additional')
+  const additionalWings = opportunities.filter((item) => item.tier === 'additional')
 
   const presidentParagraphs: string[] = settings?.presidentMessage || []
 
@@ -115,7 +106,7 @@ export default async function HomePage() {
 
   return (
     <main className="bg-white dark:bg-slate-950 text-cosmo-ink dark:text-slate-100 overflow-x-clip transition-colors">
-      {/* 1. Hero Section — Unobstructed Team Photo + Clear Editorial Hierarchy */}
+      {/* 1. Hero Section */}
       <section className="w-full bg-cosmo-navy overflow-hidden">
         <div className="relative w-full">
           <HeroSparkleTrail>
@@ -141,10 +132,11 @@ export default async function HomePage() {
           <div className="max-w-7xl mx-auto px-6 py-8 md:py-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="max-w-2xl">
               <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
-                Inspiring Leaders. Empowering Communities.
+                {settings?.heroHeadline || 'Inspiring Leaders. Empowering Communities.'}
               </h1>
               <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed">
-                Building leaders, fostering connections and creating lasting positive change.
+                {settings?.heroSubtitle ||
+                  'Building leaders, fostering connections and creating lasting positive change.'}
               </p>
             </div>
 
@@ -153,7 +145,7 @@ export default async function HomePage() {
                 href="/events"
                 className="btn-haptic inline-flex items-center justify-center bg-cosmo-teal text-cosmo-navy text-sm font-semibold px-6 py-2.5 rounded-full shadow-sm hover:bg-white transition"
               >
-                Explore Our Events
+                {settings?.heroPrimaryCtaText || 'Explore Our Events'}
               </Link>
               <Link
                 href={teamHref}
@@ -165,7 +157,7 @@ export default async function HomePage() {
                 href="/contact"
                 className="text-sm font-medium text-cosmo-teal hover:text-white underline underline-offset-4 px-2 py-1 transition"
               >
-                Become a Cosmate
+                {settings?.heroTertiaryCtaText || 'Become a Cosmate'}
               </Link>
             </div>
           </div>
@@ -226,7 +218,7 @@ export default async function HomePage() {
       <section className="pt-12">
         <div className="max-w-7xl mx-auto px-6 pb-4">
           <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300">
-            Welcome to{' '}
+            {settings?.welcomePrefix || 'Welcome to'}{' '}
             <span className="text-cosmo-navy dark:text-cosmo-teal font-bold tracking-wide">
               JCI {settings?.chapterName || 'Bangalore Cosmo'}
             </span>
@@ -241,15 +233,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Upcoming Events (Using Shared Asia/Kolkata Logic) */}
+      {/* 3. Upcoming Events */}
       <section className="max-w-7xl mx-auto px-6 py-16">
         <div className="flex items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-              What&apos;s Next
+              {settings?.upcomingEyebrow || "What's Next"}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white mt-1">
-              Upcoming Events
+              {settings?.upcomingHeading || 'Upcoming Events'}
             </h2>
           </div>
           <Link
@@ -351,7 +343,8 @@ export default async function HomePage() {
         ) : (
           <div className="bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-8 text-center">
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              No upcoming events scheduled right now. Check back soon or explore our past initiatives.
+              {settings?.upcomingEmptyText ||
+                'No upcoming events scheduled right now. Check back soon or explore our past initiatives.'}
             </p>
             <Link
               href="/events"
@@ -414,10 +407,10 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-6 py-16">
         <FadeUp>
           <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-            Leadership Note
+            {settings?.presidentEyebrow || 'Leadership Note'}
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white mt-1 mb-8">
-            President&apos;s Message
+            {settings?.presidentHeading || "President's Message"}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
             <div className="md:col-span-2 max-w-prose space-y-4 text-base leading-relaxed text-slate-800 dark:text-slate-200">
@@ -445,12 +438,12 @@ export default async function HomePage() {
         </FadeUp>
       </section>
 
-      {/* 6. Opportunities & Portfolios */}
+      {/* 6. Opportunities & Portfolios (Grouped via Sanity 'tier' toggle) */}
       {opportunities.length > 0 && (
         <section className="max-w-7xl mx-auto px-6 py-14">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-              Areas of Opportunity
+              {settings?.opportunitiesEyebrow || 'Areas of Opportunity'}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white mt-1">
               {settings?.opportunitiesHeading ||
@@ -458,12 +451,14 @@ export default async function HomePage() {
             </h2>
           </div>
 
-          {corePortfolios.length > 0 ? (
-            <div className="space-y-10">
+          <div className="space-y-10">
+            {corePortfolios.length > 0 && (
               <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-cosmo-navy dark:text-slate-200 mb-4 text-center sm:text-left">
-                  Five Core Portfolios
-                </h3>
+                {additionalWings.length > 0 && (
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-cosmo-navy dark:text-slate-200 mb-4 text-center sm:text-left">
+                    {settings?.corePortfoliosHeading || 'Core Portfolios'}
+                  </h3>
+                )}
                 <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {corePortfolios.map((item, i) => (
                     <StaggerItem
@@ -480,47 +475,31 @@ export default async function HomePage() {
                   ))}
                 </StaggerGrid>
               </div>
+            )}
 
-              {otherWings.length > 0 && (
-                <div>
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-cosmo-navy dark:text-slate-200 mb-4 text-center sm:text-left">
-                    Wings & Additional Opportunities
-                  </h3>
-                  <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {otherWings.map((item, i) => (
-                      <StaggerItem
-                        key={i}
-                        className="opportunity-card bg-cosmo-teal/20 dark:bg-slate-900 border border-cosmo-teal/40 dark:border-slate-700 rounded-xl p-5"
-                      >
-                        <h4 className="text-sm font-bold text-cosmo-navy dark:text-cosmo-teal mb-2">
-                          {item.title}
-                        </h4>
-                        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                          {item.description}
-                        </p>
-                      </StaggerItem>
-                    ))}
-                  </StaggerGrid>
-                </div>
-              )}
-            </div>
-          ) : (
-            <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {opportunities.map((item, i) => (
-                <StaggerItem
-                  key={i}
-                  className="opportunity-card bg-cosmo-teal dark:bg-cosmo-teal-dark rounded-xl p-6 shadow-sm"
-                >
-                  <h3 className="text-cosmo-navy text-base font-bold mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-cosmo-ink dark:text-slate-950">
-                    {item.description}
-                  </p>
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
-          )}
+            {additionalWings.length > 0 && (
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-cosmo-navy dark:text-slate-200 mb-4 text-center sm:text-left">
+                  {settings?.additionalWingsHeading || 'Wings & Additional Opportunities'}
+                </h3>
+                <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {additionalWings.map((item, i) => (
+                    <StaggerItem
+                      key={i}
+                      className="opportunity-card bg-cosmo-teal/20 dark:bg-slate-900 border border-cosmo-teal/40 dark:border-slate-700 rounded-xl p-5"
+                    >
+                      <h4 className="text-sm font-bold text-cosmo-navy dark:text-cosmo-teal mb-2">
+                        {item.title}
+                      </h4>
+                      <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        {item.description}
+                      </p>
+                    </StaggerItem>
+                  ))}
+                </StaggerGrid>
+              </div>
+            )}
+          </div>
         </section>
       )}
 
@@ -529,13 +508,14 @@ export default async function HomePage() {
         <section className="max-w-7xl mx-auto px-6 py-14">
           <div className="mb-6">
             <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-              Recognition & Press
+              {settings?.spotlightEyebrow || 'Recognition & Press'}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white mt-1">
-              In The Spotlight
+              {settings?.spotlightHeading || 'In The Spotlight'}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Press clippings and moments from our flagship events
+              {settings?.spotlightSubtitle ||
+                'Press clippings and moments from our flagship events'}
             </p>
           </div>
           <HighlightsCarousel slides={highlightSlides} />
@@ -546,10 +526,10 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
         <div className="md:col-span-2 space-y-4">
           <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-            Chapter Publication
+            {settings?.publicationEyebrow || 'Chapter Publication'}
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white">
-            Featured Publication
+            {settings?.publicationHeading || 'Featured Publication'}
           </h2>
           {latestMagazine?.title && (
             <p className="text-lg font-bold text-cosmo-navy dark:text-white">
@@ -610,10 +590,10 @@ export default async function HomePage() {
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-              Moments & Memories
+              {settings?.galleryEyebrow || 'Moments & Memories'}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white mt-1">
-              Photo Gallery
+              {settings?.galleryHeading || 'Photo Gallery'}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
               {settings?.gallerySubtitle || 'View highlights from latest events'}
@@ -671,20 +651,21 @@ export default async function HomePage() {
         <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-              Join Our Chapter
+              {settings?.membershipEyebrow || 'Join Our Chapter'}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-cosmo-navy dark:text-white mt-1">
-              Ready to Become a Cosmate?
+              {settings?.membershipHeading || 'Ready to Become a Cosmate?'}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
-              Connect with driven young professionals, build leadership skills, and contribute to meaningful community initiatives in Bengaluru.
+              {settings?.membershipDescription ||
+                'Connect with driven young professionals, build leadership skills, and contribute to meaningful community initiatives in Bengaluru.'}
             </p>
           </div>
           <Link
             href="/contact"
             className="btn-haptic shrink-0 inline-flex items-center justify-center bg-cosmo-navy dark:bg-cosmo-teal text-white dark:text-cosmo-navy text-sm font-semibold px-6 py-3 rounded-full hover:opacity-90 transition"
           >
-            Enquire About Membership
+            {settings?.membershipButtonText || 'Enquire About Membership'}
           </Link>
         </div>
       </section>
@@ -695,10 +676,11 @@ export default async function HomePage() {
           <div className="bg-cosmo-navy dark:bg-slate-900 border border-transparent dark:border-slate-800 text-white rounded-2xl px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
               <h2 className="font-display text-2xl sm:text-3xl font-bold">
-                Follow Our Journey
+                {settings?.socialHeading || 'Follow Our Journey'}
               </h2>
               <p className="mt-1 text-sm text-slate-200">
-                Stay updated with event recaps, leadership stories, and community projects.
+                {settings?.socialSubtitle ||
+                  'Stay updated with event recaps, leadership stories, and community projects.'}
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-3">
