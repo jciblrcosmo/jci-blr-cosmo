@@ -16,6 +16,7 @@ type Settings = {
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/team', label: 'Team' },
+  { href: '/past-presidents', label: 'Past Presidents' },
   { href: '/events', label: 'Events' },
   { href: '/magazine', label: 'Magazine' },
   { href: '/gallery', label: 'Gallery' },
@@ -80,10 +81,10 @@ export default function Navbar({ settings }: { settings: Settings }) {
               />
             )}
             <div className="leading-tight">
-              <p className="text-xs sm:text-sm tracking-wide text-cosmo-teal">
+              <p className="text-xs sm:text-sm tracking-wide text-cosmo-teal-dark dark:text-cosmo-teal">
                 {settings?.orgSubtitle || 'Junior Chamber International'}
               </p>
-              <p className="text-lg sm:text-2xl font-bold text-cosmo-navy dark:text-white">
+              <p className="font-display text-lg sm:text-2xl font-bold text-cosmo-navy dark:text-white">
                 {settings?.chapterName || 'Bangalore Cosmo'}
               </p>
             </div>
@@ -112,6 +113,7 @@ export default function Navbar({ settings }: { settings: Settings }) {
               onClick={() => setOpen(!open)}
               className="p-2 text-cosmo-navy dark:text-white"
               aria-label="Toggle Menu"
+              aria-expanded={open}
             >
               {open ? '✕' : '☰'}
             </button>
@@ -120,22 +122,25 @@ export default function Navbar({ settings }: { settings: Settings }) {
       </div>
 
       <nav className="bg-cosmo-teal text-cosmo-ink dark:bg-cosmo-teal-dark dark:text-slate-950 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 hidden md:flex items-center justify-between">
-          <ul className="flex items-center gap-8 text-sm font-bold tracking-wide">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 hidden md:flex items-center justify-between gap-4">
+          <ul className="flex items-center gap-5 lg:gap-7 text-sm font-bold tracking-wide">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="hover:text-white transition-colors">
+                <Link
+                  href={link.href}
+                  className="whitespace-nowrap hover:text-cosmo-navy hover:underline underline-offset-4 transition-colors"
+                >
                   {link.label}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <ThemeToggle />
             <Link
               href="/events"
-              className="btn-haptic bg-cosmo-navy text-white text-xs font-bold px-5 py-2 rounded-full hover:opacity-90 transition"
+              className="btn-haptic bg-cosmo-navy text-white text-xs font-bold px-5 py-2 rounded-full hover:opacity-90 transition whitespace-nowrap"
             >
               Upcoming Events
             </Link>
@@ -143,13 +148,13 @@ export default function Navbar({ settings }: { settings: Settings }) {
         </div>
 
         {open && (
-          <div className="md:hidden px-4 py-3 space-y-2 border-t border-white/20">
+          <div className="md:hidden px-4 py-3 space-y-2 border-t border-cosmo-navy/15">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="block py-1.5 text-sm font-bold hover:text-white"
+                className="block py-1.5 text-sm font-bold hover:text-cosmo-navy hover:underline underline-offset-4"
               >
                 {link.label}
               </Link>

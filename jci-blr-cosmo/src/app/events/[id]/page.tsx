@@ -4,9 +4,18 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { eventByIdQuery, SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
 import ShareEventButtons from '@/components/ShareEventButtons'
+import { AddToCalendarButton } from '@/components/AddToCalendarButton'
 import { ConfettiLink } from '@/components/ConfettiLink'
+import {
+  classifyEvent,
+  formatEventDateIST,
+  formatEventTimeIST,
+  type EventRecord,
+} from '@/lib/events'
 
 export const revalidate = 60
+
+type SanityImageParam = Parameters<typeof urlFor>[0]
 
 export default async function EventDetailPage({
   params,
@@ -15,7 +24,7 @@ export default async function EventDetailPage({
 }) {
   const { id } = await params
   const [event, settings] = await Promise.all([
-    client.fetch(eventByIdQuery, { id }),
+    client.fetch<EventRecord | null>(eventByIdQuery, { id }).catch(() => null),
     client.fetch(SITE_SETTINGS_QUERY).catch(() => null),
   ])
 
@@ -23,12 +32,11 @@ export default async function EventDetailPage({
     notFound()
   }
 
-  const formattedDate = new Date(event.date).toLocaleDateString('en-IN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+  const status = classifyEvent(event)
+  const isPast = status === 'past'
+  const formattedDate = formatEventDateIST(event.date)
+  const formattedTime = formatEventTimeIST(event)
+  const hasPoster = Boolean(event.poster)
 
   const instagram = settings?.socialLinks?.find(
     (s: { platform?: string; handle?: string; url?: string }) =>
@@ -40,31 +48,55 @@ export default async function EventDetailPage({
       <div className="max-w-5xl mx-auto px-6 py-12">
         <Link
           href="/events"
-          className="inline-block text-xs font-semibold text-cosmo-teal hover:underline mb-8"
+          className="inline-block text-sm font-semibold text-cosmo-teal-dark dark:text-cosmo-teal hover:underline mb-8"
         >
           ← Back to Events
         </Link>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
-          {/* Full Poster (no head cropping) */}
-          <div className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
-            {!!event.poster && (
+        <div
+          className={
+            hasPoster
+              ? 'grid grid-cols-1 md:grid-cols-2 gap-10 items-start'
+              : 'max-w-2xl mx-auto'
+          }
+        >
+          {/* Full Poster (only rendered when a poster exists) */}
+          {hasPoster && (
+            <div className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
               <img
-                src={urlFor(event.poster).width(1000).url()}
+                src={urlFor(event.poster as SanityImageParam).width(1000).url()}
                 alt={event.title}
                 className="w-full h-auto object-contain block"
               />
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Full Event Details */}
           <div className="space-y-5">
-            <p className="text-xs font-semibold text-cosmo-teal uppercase tracking-widest">
-              {formattedDate}
-              {event.location ? ` · ${event.location}` : ''}
-            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${
+                  status === 'ongoing'
+                    ? 'bg-cosmo-navy text-white'
+                    : status === 'upcoming'
+                      ? 'bg-cosmo-teal text-cosmo-navy'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                {status === 'ongoing'
+                  ? 'Happening Today'
+                  : status === 'upcoming'
+                    ? 'Upcoming Event'
+                    : 'Past Event'}
+              </span>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white">
+              <p className="text-xs font-semibold text-cosmo-teal-dark dark:text-cosmo-teal uppercase tracking-wider">
+                {formattedDate}
+                {formattedTime ? ` · ${formattedTime} IST` : ''}
+              </p>
+            </div>
+
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white leading-tight">
               {event.title}
             </h1>
 
@@ -82,7 +114,7 @@ export default async function EventDetailPage({
                     href={event.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-haptic ml-auto inline-flex items-center gap-1 rounded-full bg-cosmo-teal/15 hover:bg-cosmo-teal text-cosmo-navy dark:text-cosmo-teal hover:text-white dark:hover:text-white px-3 py-1 text-xs font-semibold transition"
+                    className="btn-haptic ml-auto inline-flex items-center gap-1 rounded-full bg-cosmo-teal/20 hover:bg-cosmo-teal text-cosmo-navy dark:text-cosmo-teal hover:text-cosmo-navy px-3 py-1 text-xs font-semibold transition"
                   >
                     Open in Google Maps ↗
                   </a>
@@ -96,15 +128,33 @@ export default async function EventDetailPage({
               </p>
             )}
 
-            {event.registrationUrl && (
+            {/* Registration CTA (only for upcoming & ongoing events) */}
+            {!isPast && event.registrationUrl && (
               <div className="pt-2">
                 <ConfettiLink
                   href={event.registrationUrl}
                   external
-                  className="inline-block bg-cosmo-teal text-white text-sm font-semibold px-6 py-3 rounded-full shadow-md hover:bg-cosmo-teal-dark transition"
+                  className="inline-block bg-cosmo-teal text-cosmo-navy text-sm font-semibold px-6 py-3 rounded-full shadow-md hover:bg-cosmo-navy hover:text-white transition"
                 >
                   Register for this Event →
                 </ConfettiLink>
+              </div>
+            )}
+
+            {/* Add to Calendar (for upcoming & ongoing events) */}
+            {!isPast && (
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Save the Date
+                </p>
+                <AddToCalendarButton
+                  title={event.title}
+                  date={event.date}
+                  endDate={event.endDate}
+                  isAllDay={event.isAllDay}
+                  location={event.location}
+                  description={event.description}
+                />
               </div>
             )}
 
@@ -118,14 +168,14 @@ export default async function EventDetailPage({
 
             {/* Social Tag Callout */}
             {instagram?.handle && (
-              <div className="bg-cosmo-teal/10 dark:bg-cosmo-teal/15 border border-cosmo-teal/20 dark:border-cosmo-teal/30 rounded-lg p-4 text-xs sm:text-sm text-cosmo-ink dark:text-slate-200">
+              <div className="bg-cosmo-teal/10 dark:bg-cosmo-teal/15 border border-cosmo-teal/25 dark:border-cosmo-teal/30 rounded-lg p-4 text-xs sm:text-sm text-cosmo-ink dark:text-slate-200">
                 Attending this event? Tag us{' '}
                 {instagram.url ? (
                   <a
                     href={instagram.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-cosmo-navy dark:text-white hover:text-cosmo-teal underline"
+                    className="font-semibold text-cosmo-navy dark:text-white hover:text-cosmo-teal-dark dark:hover:text-cosmo-teal underline"
                   >
                     {instagram.handle}
                   </a>

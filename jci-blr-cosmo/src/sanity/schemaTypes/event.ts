@@ -13,9 +13,22 @@ export const event = defineType({
     }),
     defineField({
       name: 'date',
-      title: 'Date & Time',
+      title: 'Start Date & Time',
       type: 'datetime',
       validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'endDate',
+      title: 'End Date & Time',
+      type: 'datetime',
+      description: 'Optional. Fill in for multi-day events or when a specific end time is known.',
+    }),
+    defineField({
+      name: 'isAllDay',
+      title: 'All-Day / Time Not Specified?',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Optional. Tick this if the event has no specific start time.',
     }),
     defineField({
       name: 'location',

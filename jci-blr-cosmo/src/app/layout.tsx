@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
+import { Lora } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -20,12 +21,28 @@ const theSeasons = localFont({
   display: 'swap',
 })
 
+const lora = Lora({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-lora',
+  display: 'swap',
+})
+
+const SITE_URL = 'https://jci-blr-cosmo.vercel.app'
+
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: 'JCI Bangalore Cosmo',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'JCI Bangalore Cosmo',
+    template: '%s | JCI Bangalore Cosmo',
+  },
   description:
-    'Junior Chamber International Bangalore Cosmo — Inspiring Leaders, Empowering Communities.',
+    'Junior Chamber International Bangalore Cosmo — Inspiring Leaders. Empowering Communities.',
+  alternates: {
+    canonical: '/',
+  },
   verification: {
     google: 'O0q3PnHA93525rhzN7WEs5W_H7EVW4FrTNwsyWChdhk',
   },
@@ -33,10 +50,16 @@ export const metadata: Metadata = {
     title: 'JCI Bangalore Cosmo',
     description:
       'Explore upcoming events, leadership initiatives, magazines, and photo highlights from JCI Bangalore Cosmo.',
-    url: 'https://jciblrcosmo.co.in',
+    url: SITE_URL,
     siteName: 'JCI Bangalore Cosmo',
     locale: 'en_IN',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'JCI Bangalore Cosmo',
+    description:
+      'Junior Chamber International Bangalore Cosmo — Inspiring Leaders. Empowering Communities.',
   },
 }
 
@@ -55,16 +78,26 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const settings = await client.fetch(SITE_SETTINGS_QUERY)
+  const settings = await client.fetch(SITE_SETTINGS_QUERY).catch(() => null)
 
   return (
-    <html lang="en" className={theSeasons.variable} suppressHydrationWarning>
+    <html
+      lang="en-GB"
+      className={`${theSeasons.variable} ${lora.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="font-serif bg-white dark:bg-slate-950 text-cosmo-ink dark:text-slate-100 antialiased transition-colors duration-200">
+      <body className="font-sans bg-white dark:bg-slate-950 text-cosmo-ink dark:text-slate-100 antialiased transition-colors duration-200">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10001] focus:rounded-lg focus:bg-cosmo-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <Navbar settings={settings} />
-        {children}
+        <div id="main-content">{children}</div>
         <Footer settings={settings} />
         <LateNightToast />
       </body>

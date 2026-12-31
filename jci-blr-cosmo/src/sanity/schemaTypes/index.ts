@@ -6,6 +6,7 @@ import { magazine } from './magazine'
 import { galleryAlbum } from './galleryAlbum'
 import { siteSettings } from './siteSettings'
 import { memberDirectory } from './memberDirectory'
+import { pastPresident } from './pastPresident'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -16,5 +17,6 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     magazine,
     galleryAlbum,
     memberDirectory,
+    pastPresident,
   ],
 }

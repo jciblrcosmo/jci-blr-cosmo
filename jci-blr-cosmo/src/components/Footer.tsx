@@ -19,6 +19,7 @@ type Settings = {
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/team', label: 'Our Team' },
+  { href: '/past-presidents', label: 'Past Presidents' },
   { href: '/events', label: 'Events & Registrations' },
   { href: '/magazine', label: 'Magazine' },
   { href: '/gallery', label: 'Photo Gallery' },
@@ -31,13 +32,13 @@ export default function Footer({ settings }: { settings: Settings }) {
   const phone = settings?.contactPhone || ''
 
   return (
-    <footer className="bg-cosmo-teal dark:bg-cosmo-teal-dark text-white transition-colors">
+    <footer className="bg-cosmo-teal dark:bg-cosmo-teal-dark text-cosmo-navy dark:text-slate-950 transition-colors">
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
-          <h3 className="text-cosmo-navy text-xl font-bold tracking-wide uppercase">
+          <h3 className="font-display text-cosmo-navy dark:text-slate-950 text-2xl font-bold tracking-wide">
             JCI {settings?.chapterName || 'Bangalore Cosmo'}
           </h3>
-          <p className="mt-4 text-sm leading-relaxed whitespace-pre-line">
+          <p className="mt-3 text-sm font-medium leading-relaxed whitespace-pre-line">
             {settings?.footerTagline || 'Inspiring Leaders.\nEmpowering Communities.'}
           </p>
 
@@ -50,7 +51,7 @@ export default function Footer({ settings }: { settings: Settings }) {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-cosmo-navy bg-white/15 hover:bg-white px-3 py-1.5 rounded-full transition capitalize"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-cosmo-navy hover:text-white bg-white/40 hover:bg-cosmo-navy px-3 py-1.5 rounded-full transition capitalize"
                   >
                     <span>{social.platform || 'Link'}</span>
                     {social.handle && (
@@ -64,13 +65,13 @@ export default function Footer({ settings }: { settings: Settings }) {
         </div>
 
         <div>
-          <h4 className="text-cosmo-navy text-sm font-bold tracking-wider uppercase">
+          <h4 className="text-cosmo-navy dark:text-slate-950 text-sm font-bold tracking-wider uppercase">
             Navigation
           </h4>
-          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm font-medium">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="hover:underline">
+                <Link href={link.href} className="hover:underline underline-offset-4">
                   {link.label}
                 </Link>
               </li>
@@ -79,20 +80,20 @@ export default function Footer({ settings }: { settings: Settings }) {
         </div>
 
         <div>
-          <h4 className="text-cosmo-navy text-sm font-bold tracking-wider uppercase">
+          <h4 className="text-cosmo-navy dark:text-slate-950 text-sm font-bold tracking-wider uppercase">
             Contact Us
           </h4>
-          <div className="mt-4 space-y-2 text-sm">
+          <div className="mt-4 space-y-2 text-sm font-medium">
             <p>
               Email:{' '}
-              <a href={`mailto:${email}`} className="hover:underline">
+              <a href={`mailto:${email}`} className="hover:underline underline-offset-4">
                 {email}
               </a>
             </p>
             {phone && (
               <p>
                 Phone:{' '}
-                <a href={`tel:${phone}`} className="hover:underline">
+                <a href={`tel:${phone}`} className="hover:underline underline-offset-4">
                   {phone}
                 </a>
               </p>
@@ -107,8 +108,8 @@ export default function Footer({ settings }: { settings: Settings }) {
       </div>
 
       {/* Bottom bar with Footer Stamp and subtle Admin Studio link */}
-      <div className="border-t border-white/20">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/90">
+      <div className="border-t border-cosmo-navy/15">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-medium text-cosmo-navy dark:text-slate-950">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
             <p>
               © {new Date().getFullYear()} JCI {settings?.chapterName || 'Bangalore Cosmo'}. All rights reserved.
@@ -117,7 +118,7 @@ export default function Footer({ settings }: { settings: Settings }) {
           </div>
           <Link
             href="/studio"
-            className="text-cosmo-navy font-semibold hover:underline"
+            className="font-bold hover:underline underline-offset-4"
           >
             Admin Studio
           </Link>

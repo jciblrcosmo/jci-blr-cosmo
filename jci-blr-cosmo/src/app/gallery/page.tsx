@@ -7,31 +7,57 @@ import { SurpriseButton } from '@/components/SurpriseButton'
 
 export const revalidate = 60
 
+type SanityImageParam = Parameters<typeof urlFor>[0]
+
+type GalleryAlbum = {
+  _id: string
+  title: string
+  eventDate?: string | null
+  coverPhoto?: SanityImageParam | null
+  photos?: SanityImageParam[] | null
+}
+
+function formatAlbumDateIST(dateStr: string): string {
+  const d = new Date(dateStr)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(d)
+}
+
 export default async function GalleryPage() {
-  const albums = await client.fetch(allGalleryAlbumsQuery).catch(() => [])
-  const surpriseHrefs = albums.map((album: any) => `/gallery#album-${album._id}`)
+  const albums = (await client
+    .fetch<GalleryAlbum[]>(allGalleryAlbumsQuery)
+    .catch(() => [])) || []
+
+  const surpriseHrefs = albums.map((album) => `/gallery#album-${album._id}`)
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="border-b border-slate-200 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-jci-blue">
-            Memories & Moments
+          <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
+            Memories &amp; Moments
           </p>
-          <h1 className="text-3xl font-extrabold text-jci-dark mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white mt-1">
             Photo Gallery
           </h1>
         </div>
 
-        <SurpriseButton hrefs={surpriseHrefs} label="Surprise Me" />
+        {surpriseHrefs.length > 0 && (
+          <SurpriseButton hrefs={surpriseHrefs} label="Surprise Me" />
+        )}
       </div>
 
       {albums.length > 0 ? (
         <div className="mt-10 space-y-14">
-          {albums.map((album: any) => {
+          {albums.map((album) => {
             const photos =
               album.photos && album.photos.length > 0
-                ? album.photos.map((photo: any, idx: number) => ({
+                ? album.photos.map((photo, idx) => ({
                     url: urlFor(photo).url(),
                     alt: `${album.title} photo ${idx + 1}`,
                     downloadName: `${album.title}-${idx + 1}`,
@@ -52,15 +78,13 @@ export default async function GalleryPage() {
                 id={`album-${album._id}`}
                 className="scroll-mt-36"
               >
-                <div className="flex items-baseline justify-between mb-4">
-                  <h2 className="text-2xl font-bold text-jci-dark">{album.title}</h2>
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                  <h2 className="font-display text-2xl font-bold text-cosmo-navy dark:text-white">
+                    {album.title}
+                  </h2>
                   {album.eventDate && (
-                    <span className="text-xs font-semibold text-slate-500">
-                      {new Date(album.eventDate).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      {formatAlbumDateIST(album.eventDate)}
                     </span>
                   )}
                 </div>
@@ -71,14 +95,17 @@ export default async function GalleryPage() {
           })}
         </div>
       ) : (
-        <div className="mt-10 bg-white border border-dashed border-slate-300 rounded-lg p-10 text-center text-slate-500 text-sm">
+        <div className="mt-10 bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-10 text-center text-slate-600 dark:text-slate-400 text-sm">
           No photo albums yet. Create one in{' '}
-          <Link href="/studio" className="text-jci-blue font-semibold underline">
+          <Link
+            href="/studio"
+            className="text-cosmo-teal-dark dark:text-cosmo-teal font-semibold underline"
+          >
             /studio
           </Link>{' '}
           under <strong>5. Photo Gallery Albums</strong>.
         </div>
       )}
-    </div>
+    </main>
   )
 }
