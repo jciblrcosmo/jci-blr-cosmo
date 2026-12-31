@@ -2,17 +2,42 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Core Brand Palette */
   --color-cosmo-teal: #72b7b7;
-  --color-cosmo-teal-dark: #5c9e9e;
+  --color-cosmo-teal-dark: #4f9191;
   --color-cosmo-navy: #1a183c;
   --color-cosmo-ink: #022e39;
+  --color-cosmo-surface: #f8fafc;
+
+  /* Typography System */
   --font-serif: var(--font-seasons), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* Functional default typeface (Inter) */
 body {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   color: #022e39;
   background: #ffffff;
+  line-height: 1.6;
+}
+
+/* Display typeface (The Seasons) for headings & editorial statements */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Visible keyboard focus styles for WCAG 2.2 AA */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #72b7b7;
+  outline-offset: 2px;
 }
 
 .dark {
@@ -178,4 +203,20 @@ button:active:not(:disabled),
 
 .animate-toast-pop {
   animation: toast-pop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee {
+    animation: none;
+  }
 }
