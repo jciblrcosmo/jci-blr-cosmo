@@ -11,10 +11,13 @@ export const activeTermQuery = `
 `
 
 export const featuredEventsQuery = `
-  *[_type == "event" && date >= now() && isFeatured == true] | order(date asc)[0...3] {
+  *[_type == "event"] | order(date asc) {
     _id,
     title,
     date,
+    endDate,
+    isAllDay,
+    isFeatured,
     location,
     googleMapsUrl,
     poster,
@@ -75,6 +78,9 @@ export const allEventsQuery = `
     _id,
     title,
     date,
+    endDate,
+    isAllDay,
+    isFeatured,
     location,
     googleMapsUrl,
     poster,
@@ -144,6 +150,9 @@ export const eventByIdQuery = `
     _id,
     title,
     date,
+    endDate,
+    isAllDay,
+    isFeatured,
     location,
     googleMapsUrl,
     poster,
