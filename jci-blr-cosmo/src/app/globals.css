@@ -11,15 +11,15 @@
 
   /* Typography System */
   --font-serif: var(--font-seasons), Georgia, serif;
-  --font-sans: var(--font-garamond), Georgia, serif;
+  --font-sans: var(--font-lora), Georgia, serif;
 }
 
-/* Functional default typeface (Cormorant Garamond) */
+/* Functional default typeface (Lora) */
 body {
   font-family: var(--font-sans);
   color: #022e39;
   background: #ffffff;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 /* Display typeface (The Seasons) for headings & editorial statements */
