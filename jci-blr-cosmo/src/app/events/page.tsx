@@ -14,9 +14,12 @@ import {
 export const revalidate = 60
 
 type SanityImageParam = Parameters<typeof urlFor>[0]
+type EventWithWings = EventRecord & { wings?: string[] | null }
 
 export default async function EventsPage() {
-  const events = await client.fetch<EventRecord[]>(allEventsQuery).catch(() => [])
+  const events = await client
+    .fetch<EventWithWings[]>(allEventsQuery)
+    .catch(() => [])
   const { upcomingAndOngoing, past } = partitionEvents(events || [])
 
   const gridClass = (count: number) =>
@@ -26,10 +29,11 @@ export default async function EventsPage() {
         ? 'grid gap-6 grid-cols-1 md:grid-cols-2'
         : 'grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
 
-  const renderCard = (event: EventRecord, isActive: boolean) => {
+  const renderCard = (event: EventWithWings, isActive: boolean) => {
     const status = classifyEvent(event)
     const formattedDate = formatEventDateIST(event.date)
     const formattedTime = formatEventTimeIST(event)
+    const eventWings = (event.wings || []).filter(Boolean)
 
     return (
       <article
@@ -67,6 +71,18 @@ export default async function EventsPage() {
             <h3 className="mt-2 text-lg font-bold text-cosmo-navy dark:text-white group-hover:text-cosmo-teal-dark dark:group-hover:text-cosmo-teal transition">
               {event.title}
             </h3>
+            {eventWings.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {eventWings.map((wing) => (
+                  <span
+                    key={wing}
+                    className="inline-block bg-cosmo-teal/15 text-cosmo-navy dark:bg-cosmo-teal/20 dark:text-cosmo-teal text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
+                  >
+                    {wing}
+                  </span>
+                ))}
+              </div>
+            )}
             {event.description && (
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 line-clamp-3">
                 {event.description}
@@ -111,7 +127,7 @@ export default async function EventsPage() {
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-cosmo-teal-dark dark:text-cosmo-teal">
-          Events & Initiatives
+          Events &amp; Initiatives
         </p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white mt-1">
           Chapter Calendar
@@ -121,7 +137,7 @@ export default async function EventsPage() {
       {/* Upcoming & Ongoing */}
       <section className="mt-10">
         <h2 className="font-display text-2xl font-bold text-cosmo-navy dark:text-white mb-6">
-          Upcoming & Ongoing
+          Upcoming &amp; Ongoing
         </h2>
         {upcomingAndOngoing.length > 0 ? (
           <div className={gridClass(upcomingAndOngoing.length)}>
