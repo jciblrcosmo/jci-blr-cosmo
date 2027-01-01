@@ -108,6 +108,16 @@ export const allGalleryAlbumsQuery = `
     title,
     eventDate,
     coverPhoto,
+    "photoCount": count(photos)
+  }
+`
+
+export const galleryAlbumByIdQuery = `
+  *[_type == "galleryAlbum" && _id == $id][0] {
+    _id,
+    title,
+    eventDate,
+    coverPhoto,
     photos
   }
 `
