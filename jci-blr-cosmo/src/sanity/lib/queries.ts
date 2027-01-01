@@ -20,6 +20,7 @@ export const featuredEventsQuery = `
     isFeatured,
     location,
     googleMapsUrl,
+    wings,
     poster,
     description,
     registrationUrl
@@ -83,6 +84,7 @@ export const allEventsQuery = `
     isFeatured,
     location,
     googleMapsUrl,
+    wings,
     poster,
     description,
     registrationUrl
@@ -199,6 +201,7 @@ export const eventByIdQuery = `
     isFeatured,
     location,
     googleMapsUrl,
+    wings,
     poster,
     description,
     registrationUrl
@@ -234,55 +237,5 @@ export const pastPresidentBySlugQuery = `
     photo,
     shortPreview,
     message
-  }
-`
-export const featuredEventsQuery = `
-  *[_type == "event"] | order(date asc) {
-    _id,
-    title,
-    date,
-    endDate,
-    isAllDay,
-    isFeatured,
-    location,
-    googleMapsUrl,
-    wings,
-    poster,
-    description,
-    registrationUrl
-  }
-`
-
-export const allEventsQuery = `
-  *[_type == "event"] | order(date desc) {
-    _id,
-    title,
-    date,
-    endDate,
-    isAllDay,
-    isFeatured,
-    location,
-    googleMapsUrl,
-    wings,
-    poster,
-    description,
-    registrationUrl
-  }
-`
-
-export const eventByIdQuery = `
-  *[_type == "event" && _id == $id][0] {
-    _id,
-    title,
-    date,
-    endDate,
-    isAllDay,
-    isFeatured,
-    location,
-    googleMapsUrl,
-    wings,
-    poster,
-    description,
-    registrationUrl
   }
 `
