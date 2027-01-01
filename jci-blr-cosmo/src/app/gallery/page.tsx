@@ -3,6 +3,7 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { allGalleryAlbumsQuery } from '@/sanity/lib/queries'
 import { SurpriseButton } from '@/components/SurpriseButton'
+import { GalleryYearSelect } from '@/components/GalleryYearSelect'
 
 export const revalidate = 60
 
@@ -16,6 +17,16 @@ type GalleryAlbumSummary = {
   photoCount?: number | null
 }
 
+function getAlbumYearIST(dateStr?: string | null): string | null {
+  if (!dateStr) return null
+  const d = new Date(dateStr)
+  if (Number.isNaN(d.getTime())) return null
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+  }).format(d)
+}
+
 function formatAlbumDateIST(dateStr: string): string {
   const d = new Date(dateStr)
   if (Number.isNaN(d.getTime())) return ''
@@ -27,13 +38,37 @@ function formatAlbumDateIST(dateStr: string): string {
   }).format(d)
 }
 
-export default async function GalleryPage() {
+export default async function GalleryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ year?: string }>
+}) {
+  const { year: yearParam } = await searchParams
   const albums =
     (await client
       .fetch<GalleryAlbumSummary[]>(allGalleryAlbumsQuery)
       .catch(() => [])) || []
 
-  const surpriseHrefs = albums.map((album) => `/gallery/${album._id}`)
+  // Derive unique active years directly from Sanity albums, newest first
+  const years = Array.from(
+    new Set(
+      albums
+        .map((album) => getAlbumYearIST(album.eventDate))
+        .filter((year): year is string => Boolean(year))
+    )
+  ).sort((a, b) => Number(b) - Number(a))
+
+  const selectedYear =
+    yearParam && years.includes(yearParam) ? yearParam : 'all'
+
+  const visibleAlbums =
+    selectedYear === 'all'
+      ? albums
+      : albums.filter(
+          (album) => getAlbumYearIST(album.eventDate) === selectedYear
+        )
+
+  const surpriseHrefs = visibleAlbums.map((album) => `/gallery/${album._id}`)
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -50,14 +85,19 @@ export default async function GalleryPage() {
           </p>
         </div>
 
-        {surpriseHrefs.length > 0 && (
-          <SurpriseButton hrefs={surpriseHrefs} label="Surprise Me" />
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {years.length > 0 && (
+            <GalleryYearSelect years={years} selectedYear={selectedYear} />
+          )}
+          {surpriseHrefs.length > 0 && (
+            <SurpriseButton hrefs={surpriseHrefs} label="Surprise Me" />
+          )}
+        </div>
       </div>
 
-      {albums.length > 0 ? (
+      {visibleAlbums.length > 0 ? (
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {albums.map((album) => {
+          {visibleAlbums.map((album) => {
             const count = album.photoCount ?? 0
             return (
               <Link
