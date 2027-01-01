@@ -1,4 +1,3 @@
-import GalleryGrid from '@/components/GalleryGrid'
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
@@ -9,12 +8,12 @@ export const revalidate = 60
 
 type SanityImageParam = Parameters<typeof urlFor>[0]
 
-type GalleryAlbum = {
+type GalleryAlbumSummary = {
   _id: string
   title: string
   eventDate?: string | null
   coverPhoto?: SanityImageParam | null
-  photos?: SanityImageParam[] | null
+  photoCount?: number | null
 }
 
 function formatAlbumDateIST(dateStr: string): string {
@@ -29,11 +28,12 @@ function formatAlbumDateIST(dateStr: string): string {
 }
 
 export default async function GalleryPage() {
-  const albums = (await client
-    .fetch<GalleryAlbum[]>(allGalleryAlbumsQuery)
-    .catch(() => [])) || []
+  const albums =
+    (await client
+      .fetch<GalleryAlbumSummary[]>(allGalleryAlbumsQuery)
+      .catch(() => [])) || []
 
-  const surpriseHrefs = albums.map((album) => `/gallery#album-${album._id}`)
+  const surpriseHrefs = albums.map((album) => `/gallery/${album._id}`)
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -45,6 +45,9 @@ export default async function GalleryPage() {
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white mt-1">
             Photo Gallery
           </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Select an event folder to browse photos, latest events first.
+          </p>
         </div>
 
         {surpriseHrefs.length > 0 && (
@@ -53,44 +56,49 @@ export default async function GalleryPage() {
       </div>
 
       {albums.length > 0 ? (
-        <div className="mt-10 space-y-14">
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {albums.map((album) => {
-            const photos =
-              album.photos && album.photos.length > 0
-                ? album.photos.map((photo, idx) => ({
-                    url: urlFor(photo).url(),
-                    alt: `${album.title} photo ${idx + 1}`,
-                    downloadName: `${album.title}-${idx + 1}`,
-                  }))
-                : album.coverPhoto
-                  ? [
-                      {
-                        url: urlFor(album.coverPhoto).url(),
-                        alt: album.title,
-                        downloadName: album.title,
-                      },
-                    ]
-                  : []
-
+            const count = album.photoCount ?? 0
             return (
-              <section
+              <Link
                 key={album._id}
-                id={`album-${album._id}`}
-                className="scroll-mt-36"
+                href={`/gallery/${album._id}`}
+                className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-cosmo-teal transition flex flex-col"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                  <h2 className="font-display text-2xl font-bold text-cosmo-navy dark:text-white">
-                    {album.title}
-                  </h2>
-                  {album.eventDate && (
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                      {formatAlbumDateIST(album.eventDate)}
+                <div className="relative aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  {album.coverPhoto ? (
+                    <img
+                      src={urlFor(album.coverPhoto).width(800).url()}
+                      alt={album.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-400 text-sm">
+                      No cover photo
+                    </div>
+                  )}
+
+                  {count > 0 && (
+                    <span className="absolute bottom-3 right-3 bg-cosmo-navy/85 text-white text-xs font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm">
+                      {count} {count === 1 ? 'photo' : 'photos'}
                     </span>
                   )}
                 </div>
 
-                {photos.length > 0 && <GalleryGrid photos={photos} />}
-              </section>
+                <div className="p-5 flex-1 flex flex-col">
+                  {album.eventDate && (
+                    <p className="text-xs font-semibold uppercase tracking-wider text-cosmo-teal-dark dark:text-cosmo-teal">
+                      {formatAlbumDateIST(album.eventDate)}
+                    </p>
+                  )}
+                  <h2 className="mt-1 font-display text-lg font-bold text-cosmo-navy dark:text-white group-hover:text-cosmo-teal-dark dark:group-hover:text-cosmo-teal transition">
+                    {album.title}
+                  </h2>
+                  <span className="mt-auto pt-3 text-xs font-semibold text-slate-600 dark:text-slate-400 group-hover:text-cosmo-navy dark:group-hover:text-white transition">
+                    Open Album &rarr;
+                  </span>
+                </div>
+              </Link>
             )
           })}
         </div>
