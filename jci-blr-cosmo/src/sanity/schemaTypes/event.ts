@@ -71,3 +71,13 @@ export const event = defineType({
     select: { title: 'title', subtitle: 'location', media: 'poster' },
   },
 })
+defineField({
+  name: 'wings',
+  title: 'Wings / Portfolios',
+  type: 'array',
+  description: 'Type a wing name and press Enter. Add multiple for collaboration events.',
+  of: [{ type: 'string' }],
+  options: {
+    layout: 'tags',
+  },
+}),
