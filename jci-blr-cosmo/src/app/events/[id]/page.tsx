@@ -16,6 +16,7 @@ import {
 export const revalidate = 60
 
 type SanityImageParam = Parameters<typeof urlFor>[0]
+type EventWithWings = EventRecord & { wings?: string[] | null }
 
 export default async function EventDetailPage({
   params,
@@ -24,7 +25,7 @@ export default async function EventDetailPage({
 }) {
   const { id } = await params
   const [event, settings] = await Promise.all([
-    client.fetch<EventRecord | null>(eventByIdQuery, { id }).catch(() => null),
+    client.fetch<EventWithWings | null>(eventByIdQuery, { id }).catch(() => null),
     client.fetch(SITE_SETTINGS_QUERY).catch(() => null),
   ])
 
@@ -37,6 +38,7 @@ export default async function EventDetailPage({
   const formattedDate = formatEventDateIST(event.date)
   const formattedTime = formatEventTimeIST(event)
   const hasPoster = Boolean(event.poster)
+  const eventWings = (event.wings || []).filter(Boolean)
 
   const instagram = settings?.socialLinks?.find(
     (s: { platform?: string; handle?: string; url?: string }) =>
@@ -99,6 +101,19 @@ export default async function EventDetailPage({
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-cosmo-navy dark:text-white leading-tight">
               {event.title}
             </h1>
+
+            {eventWings.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {eventWings.map((wing) => (
+                  <span
+                    key={wing}
+                    className="inline-block bg-cosmo-teal/15 text-cosmo-navy dark:bg-cosmo-teal/20 dark:text-cosmo-teal text-xs font-semibold px-3 py-1 rounded-full"
+                  >
+                    {wing}
+                  </span>
+                ))}
+              </div>
+            )}
 
             {/* Optional Venue / Google Maps block */}
             {(event.location || event.googleMapsUrl) && (
