@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 type TermOption = {
   _id: string
   yearLabel: string
-  teamName?: string
-  isCurrent?: boolean
+  teamName?: string | null
+  isCurrent?: boolean | null
 }
 
 export function TeamTermSelect({
