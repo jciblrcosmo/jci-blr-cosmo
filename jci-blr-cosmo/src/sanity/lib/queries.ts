@@ -232,3 +232,26 @@ export const pastPresidentBySlugQuery = `
     message
   }
 `
+export const allGalleryAlbumsQuery = `
+  *[_type == "galleryAlbum"] | order(eventDate desc) {
+    _id,
+    title,
+    description,
+    eventDate,
+    wings,
+    coverPhoto,
+    "photoCount": count(photos)
+  }
+`
+
+export const galleryAlbumByIdQuery = `
+  *[_type == "galleryAlbum" && _id == $id][0] {
+    _id,
+    title,
+    description,
+    eventDate,
+    wings,
+    coverPhoto,
+    photos
+  }
+`
