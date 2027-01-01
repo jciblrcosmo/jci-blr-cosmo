@@ -12,7 +12,9 @@ type SanityImageParam = Parameters<typeof urlFor>[0]
 type GalleryAlbum = {
   _id: string
   title: string
+  description?: string | null
   eventDate?: string | null
+  wings?: string[] | null
   coverPhoto?: SanityImageParam | null
   photos?: SanityImageParam[] | null
 }
@@ -41,6 +43,8 @@ export default async function GalleryAlbumPage({
   if (!album) {
     notFound()
   }
+
+  const albumWings = (album.wings || []).filter(Boolean)
 
   const photos =
     album.photos && album.photos.length > 0
@@ -83,6 +87,25 @@ export default async function GalleryAlbumPage({
             )}
           </div>
         </div>
+
+        {album.description && (
+          <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
+            {album.description}
+          </p>
+        )}
+
+        {albumWings.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {albumWings.map((wing) => (
+              <span
+                key={wing}
+                className="inline-block bg-cosmo-teal/15 text-cosmo-navy dark:bg-cosmo-teal/20 dark:text-cosmo-teal text-xs font-semibold px-3 py-1 rounded-full"
+              >
+                {wing}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mt-8">
