@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { allTermsQuery, teamMembersByTermQuery } from '@/sanity/lib/queries'
+import { TeamTermSelect } from '@/components/TeamTermSelect'
 
 export const revalidate = 60
 
@@ -36,10 +37,9 @@ export default async function TeamPage({
   const { term: selectedYear } = await searchParams
   const terms = (await client.fetch<Term[]>(allTermsQuery).catch(() => [])) || []
 
+  const defaultTerm = terms.find((t) => t.isCurrent) || terms[0]
   const activeTerm =
-    terms.find((t) => t.yearLabel === selectedYear) ||
-    terms.find((t) => t.isCurrent) ||
-    terms[0]
+    terms.find((t) => t.yearLabel === selectedYear) || defaultTerm
 
   const members = activeTerm
     ? (await client
@@ -91,7 +91,7 @@ export default async function TeamPage({
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      {/* Header + Logos + Term Switcher */}
+      {/* Header + Logos + Term Dropdown */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           {hasAnyLogo && (
@@ -144,27 +144,9 @@ export default async function TeamPage({
           </div>
         </div>
 
-        {/* Year Switcher Pills */}
-        {terms.length > 1 && (
-          <nav aria-label="Select leadership term" className="flex flex-wrap gap-2">
-            {terms.map((t) => {
-              const isSelected = activeTerm?._id === t._id
-              return (
-                <Link
-                  key={t._id}
-                  href={`/team?term=${encodeURIComponent(t.yearLabel)}`}
-                  aria-current={isSelected ? 'page' : undefined}
-                  className={`px-3.5 py-1.5 rounded-md text-sm font-semibold transition border ${
-                    isSelected
-                      ? 'bg-cosmo-navy dark:bg-cosmo-teal text-white dark:text-cosmo-navy border-cosmo-navy dark:border-cosmo-teal'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-cosmo-teal hover:text-cosmo-teal-dark dark:hover:text-cosmo-teal'
-                  }`}
-                >
-                  {t.yearLabel}
-                </Link>
-              )
-            })}
-          </nav>
+        {/* Term Dropdown */}
+        {terms.length > 1 && activeTerm && (
+          <TeamTermSelect terms={terms} selectedYear={activeTerm.yearLabel} />
         )}
       </div>
 
