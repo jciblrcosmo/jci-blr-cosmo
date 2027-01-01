@@ -29,17 +29,10 @@ export const galleryAlbum = defineType({
       name: 'wings',
       title: 'Wings / Portfolios',
       type: 'array',
-      description: 'Select one wing, or multiple wings for collaboration events.',
+      description: 'Type a wing name and press Enter. Add multiple for collaboration events.',
       of: [{ type: 'string' }],
       options: {
-        list: [
-          { title: 'Community Development', value: 'Community Development' },
-          { title: 'Individual Development', value: 'Individual Development' },
-          { title: 'Business Development', value: 'Business Development' },
-          { title: 'International Opportunity', value: 'International Opportunity' },
-          { title: 'JCI Youth Wing', value: 'JCI Youth Wing' },
-          { title: 'Lady JCI', value: 'Lady JCI' },
-        ],
+        layout: 'tags',
       },
     }),
     defineField({
